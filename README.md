@@ -18,21 +18,33 @@ TaniAgree merupakan platform digital yang menghubungkan petani secara langsung d
 ### Kartu Anggota
 
 **1. Mahendra Yudha Saputra**
+
 Kartu: Implementasi halaman Login.
+
 Kartu: Fitur verifikasi OTP.
+
 Kartu: Implementasi halaman Profil.
+
 Kartu: Pengujian proses login dan profil.
 
 **2. Dita Silviana Umi Damayana**
+
 Kartu: Implementasi halaman Beranda.
+
 Kartu: Menampilkan informasi harga komoditas.
+
 Kartu: Implementasi fitur Jual Panen.
+
 Kartu: Pengujian penambahan dan tampilan data panen.
 
 **3. Rafi Miftah Fauzan**
+
 Kartu: Implementasi halaman Katalog.
+
 Kartu: Fitur pencarian dan filter produk.
+
 Kartu: Implementasi fitur Beli Bareng.
+
 Kartu: Pengujian proses bergabung dengan paket.
 
 ## 2. Bentuk MVP dan Alasan Pemilihan
