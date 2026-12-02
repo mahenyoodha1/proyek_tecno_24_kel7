@@ -1,7 +1,6 @@
-
 # TaniAgree
 
-TaniAgree merupakan platform digital yang menghubungkan petani secara langsung dengan pembeli serta membantu petani mendapatkan kebutuhan pertanian melalui pembelian bersama.
+TaniAgree merupakan platform digital berbasis B2B yang menghubungkan perusahaan di bidang pertanian untuk menawarkan, mencari, dan membeli stok produk pertanian secara langsung. Melalui platform ini, perusahaan dapat memasarkan stok yang dimiliki dan memenuhi kebutuhan produk dari perusahaan lain.
 
 ## 1. Nama Produk dan Anggota Tim
 
@@ -19,33 +18,39 @@ TaniAgree merupakan platform digital yang menghubungkan petani secara langsung d
 
 **1. Mahendra Yudha Saputra**
 
+Fokus: Login, profil, dan autentikasi perusahaan
+
 Kartu: Implementasi halaman Login.
 
 Kartu: Fitur verifikasi OTP.
 
-Kartu: Implementasi halaman Profil.
+Kartu: Implementasi Profil Perusahaan.
 
-Kartu: Pengujian proses login dan profil.
+Kartu: Pengujian proses login dan profil perusahaan.
 
 **2. Dita Silviana Umi Damayana**
 
+Fokus: Beranda dan penjualan stok pertanian
+
 Kartu: Implementasi halaman Beranda.
 
-Kartu: Menampilkan informasi harga komoditas.
+Kartu: Menampilkan informasi harga komoditas pertanian.
 
-Kartu: Implementasi fitur Jual Panen.
+Kartu: Implementasi fitur Jual Stok Produk Pertanian.
 
-Kartu: Pengujian penambahan dan tampilan data panen.
+Kartu: Pengujian penambahan dan tampilan data stok produk.
 
 **3. Rafi Miftah Fauzan**
+
+Fokus: Katalog dan pembelian produk
 
 Kartu: Implementasi halaman Katalog.
 
 Kartu: Fitur pencarian dan filter produk.
 
-Kartu: Implementasi fitur Beli Bareng.
+Kartu: Implementasi fitur Beli Produk.
 
-Kartu: Pengujian proses bergabung dengan paket.
+Kartu: Pengujian proses pemesanan produk.
 
 ## 2. Bentuk MVP dan Alasan Pemilihan
 
@@ -81,9 +86,9 @@ MVP TaniAgree dinyatakan selesai apabila:
 - [ ] Pengguna dapat melakukan login.
 - [ ] Pengguna dapat melengkapi profil.
 - [ ] Informasi harga komoditas dapat ditampilkan.
-- [ ] Petani dapat mengisi penawaran hasil panen.
-- [ ] Katalog hasil panen dapat ditampilkan.
-- [ ] Fitur Beli Bareng dapat menampilkan produk dan progres kuota.
+- [ ] Perusahaan dapat mengisi penawaran stok produk pertanian.
+- [ ] Katalog stok produk dapat ditampilkan.
+- [ ] Perusahaan dapat melakukan pemesanan produk.
 - [ ] Fitur utama dapat dicoba melalui browser.
 - [ ] Dokumentasi aplikasi tersedia.
 - [ ] Pengujian pengguna telah dilakukan.
@@ -142,4 +147,4 @@ Berikut merupakan dokumentasi berupa tangkapan layar yang memperlihatkan alur ut
 
 ---
 
-**TaniAgree – Menghubungkan Petani dengan Pasar Secara Langsung.**
+**TaniAgree – Menghubungkan Perusahaan Pertanian melalui Pasar Digital B2B.**
