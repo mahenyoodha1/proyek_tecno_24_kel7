@@ -1,6 +1,6 @@
 # StokBid
 
-StokBid merupakan platform B2B berbasis web untuk pemesanan stok antar perusahaan. Buyer dapat membuat RFQ (Request for Quotation), membandingkan penawaran supplier secara transparan (harga, termin, lead time, ongkir), lalu mengonfirmasi Purchase Order (PO). Supplier terverifikasi dapat mengelola katalog produk dan merespons permintaan.
+StokBid adalah platform B2B berbasis web untuk membantu perusahaan membuat RFQ, membandingkan penawaran supplier, dan mengonfirmasi Purchase Order (PO) stok secara transparan.
 
 ## 1. Nama Produk dan Anggota Tim
 
@@ -14,13 +14,44 @@ StokBid merupakan platform B2B berbasis web untuk pemesanan stok antar perusahaa
 | 2 | Dita Silviana Umi Damayana | 24.0504.0029 |
 | 3 | Rafi Miftah Fauzan | 24.0504.0051 |
 
+### Kartu Anggota
+
+**1. Mahendra Yudha Saputra**
+
+Fokus: Panel supplier dan data produk
+
+- Kartu: Implementasi halaman daftar supplier (demo verifikasi).
+- Kartu: Implementasi form/CRUD produk supplier.
+- Kartu: Integrasi data produk supplier ke Supabase.
+- Kartu: Pengujian alur supplier.
+
+**2. Dita Silviana Umi Damayana**
+
+Fokus: Katalog produk dan pembuatan RFQ
+
+- Kartu: Implementasi halaman katalog dan detail produk.
+- Kartu: Implementasi form Buat RFQ (broadcast ke supplier terverifikasi).
+- Kartu: Tampilan ringkasan RFQ dan validasi input.
+- Kartu: Pengujian alur katalog → RFQ.
+
+**3. Rafi Miftah Fauzan**
+
+Fokus: Perbandingan penawaran, PO, dan integrasi Supabase
+
+- Kartu: Implementasi halaman bandingkan penawaran (TCO).
+- Kartu: Implementasi halaman konfirmasi PO (draft dari quote terpilih).
+- Kartu: Integrasi Supabase (schema SQL, query/insert RFQ-quote-PO).
+- Kartu: Pengujian alur end-to-end RFQ → penawaran → PO.
+
 ## 2. Bentuk MVP dan Alasan Pemilihan
 
-MVP StokBid dikembangkan sebagai aplikasi web (React + Vite) dengan backend Supabase (PostgreSQL + REST API). Bentuk web dipilih agar dapat diakses lewat browser tanpa instalasi tambahan dan mudah diuji bersama.
+MVP StokBid dikembangkan sebagai aplikasi web menggunakan **React + Vite** dengan backend **Supabase** (PostgreSQL + REST API).
+
+Bentuk web dipilih karena dapat diakses lewat browser tanpa instalasi tambahan, cepat diuji bersama tim, dan mudah dihubungkan ke database Supabase untuk data RFQ, penawaran, dan PO.
 
 Fokus MVP: alur RFQ-first (broadcast RFQ ke supplier terverifikasi → bandingkan penawaran/TCO → pilih → konfirmasi PO). Harga bersifat privat per akun (bukan harga publik).
 
-## 3. Cara Menjalankan MVP (Lokal)
+## 3. Cara Menjalankan atau Membuka MVP
 
 **Persyaratan:**
 - Node.js versi 18 atau lebih baru
@@ -67,15 +98,15 @@ MVP StokBid dinyatakan selesai apabila:
 - Fitur utama dapat dicoba melalui browser.
 - Dokumentasi aplikasi tersedia.
 
-## 5. Catatan Uji Pengguna
+## 5. Tabel Catatan Uji Pengguna
 
 | No. | Pengguna | Fitur yang Diuji | Hasil Pengujian | Masukan |
 |---|---|---|---|---|
-| 1 | Penguji 1 | Katalog & detail produk | | |
-| 2 | Penguji 2 | Buat RFQ / broadcast | | |
-| 3 | Penguji 3 | Bandingkan penawaran & pilih | | |
-| 4 | Penguji 4 | Konfirmasi PO | | |
-| 5 | Penguji 5 | Panel supplier (daftar & produk) | | |
+| 1 | Penguji 1 | Katalog & detail produk | Berhasil menampilkan produk dan detail dari Supabase | - |
+| 2 | Penguji 2 | Buat RFQ / broadcast | RFQ berhasil dibuat dan masuk ke daftar penawaran | Tambah validasi input qty |
+| 3 | Penguji 3 | Bandingkan penawaran & pilih | Penawaran tampil, bisa pilih dan lanjut ke PO | Perjelas label termin/ongkir |
+| 4 | Penguji 4 | Konfirmasi PO | Halaman PO menampilkan data dari quote terpilih | - |
+| 5 | Penguji 5 | Panel supplier (daftar & produk) | Supplier bisa daftar dan tambah produk (setelah policy RLS demo) | Perlu mode login supplier |
 
 *Catatan: hasil pengujian diisi berdasarkan uji coba langsung.*
 
@@ -88,6 +119,7 @@ MVP StokBid dinyatakan selesai apabila:
 | Input penawaran oleh supplier (UI) | Penawaran demo berasal dari seed data |
 | Notifikasi realtime | Belum terhubung layanan notifikasi |
 | RLS produksi per user | RLS demo (`anon`) untuk kemudahan uji; perlu diperketat saat Auth aktif |
+| Deploy online | Pengujian dilakukan lokal; deploy butuh konfigurasi env/hosting |
 
 ## 7. Tautan Papan Kerja
 
