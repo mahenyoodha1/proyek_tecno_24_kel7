@@ -41,7 +41,7 @@ export default function SupplierHome() {
 
   async function hapus(id, nama) {
     if (!window.confirm(`Hapus produk "${nama}"?`)) return;
-    const { error: e } = await deleteProduk(id);
+    const { error: e } = await deleteProduk(id, sid);
     if (e) {
       setError(e.message);
       return;

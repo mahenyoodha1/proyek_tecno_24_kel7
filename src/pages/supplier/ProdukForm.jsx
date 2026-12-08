@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { AppShell, ScreenHeader, BottomCta } from "../../components/Shell";
 import { Field, FieldArea } from "../../components/Field";
 import { getSupplierId, getProduk, saveProduk } from "../../lib/api";
+import { validateProduk } from "../../lib/validate";
 
 const blank = {
   nama: "",
@@ -26,8 +27,12 @@ export default function ProdukForm() {
   const [loading, setLoading] = useState(Boolean(id));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [errors, setErrors] = useState({});
 
-  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const set = (k) => (e) => {
+    setForm((f) => ({ ...f, [k]: e.target.value }));
+    if (errors[k]) setErrors((x) => ({ ...x, [k]: undefined }));
+  };
 
   useEffect(() => {
     if (!sid) {
@@ -74,12 +79,10 @@ export default function ProdukForm() {
 
   async function simpan() {
     setError("");
-    if (!form.nama.trim()) {
-      setError("Nama produk wajib diisi.");
-      return;
-    }
-    if (!(Number(form.harga) > 0)) {
-      setError("Harga harus lebih dari 0.");
+    const errs = validateProduk(form);
+    setErrors(errs);
+    if (Object.keys(errs).length) {
+      setError("Periksa kembali isian yang ditandai merah.");
       return;
     }
     setSaving(true);
@@ -105,22 +108,23 @@ export default function ProdukForm() {
           </p>
         ) : (
           <div className="space-y-3">
-            <Field label="Nama produk" placeholder="Gula Pasir Premium" value={form.nama} onChange={set("nama")} />
+            <Field label="Nama produk" placeholder="Gula Pasir Premium" value={form.nama} onChange={set("nama")} error={errors.nama} />
             <div className="grid grid-cols-2 gap-2.5">
               <Field label="Grade" placeholder="Grade A" value={form.grade} onChange={set("grade")} />
-              <Field label="Satuan" placeholder="kg" value={form.satuan} onChange={set("satuan")} />
+              <Field label="Satuan" placeholder="kg" value={form.satuan} onChange={set("satuan")} error={errors.satuan} />
             </div>
             <Field
               label="Harga akun (Rp / satuan)"
               placeholder="14200"
               value={form.harga}
               onChange={set("harga")}
+              error={errors.harga}
               inputMode="numeric"
               hint="Harga privat untuk buyer, tidak tampil publik"
             />
             <div className="grid grid-cols-2 gap-2.5">
-              <Field label="MOQ" placeholder="100" value={form.moq} onChange={set("moq")} inputMode="numeric" />
-              <Field label="Stok siap" placeholder="3500" value={form.stok} onChange={set("stok")} inputMode="numeric" />
+              <Field label="MOQ" placeholder="100" value={form.moq} onChange={set("moq")} inputMode="numeric" error={errors.moq} />
+              <Field label="Stok siap" placeholder="3500" value={form.stok} onChange={set("stok")} inputMode="numeric" error={errors.stok} />
             </div>
             <div className="grid grid-cols-2 gap-2.5">
               <Field
@@ -128,6 +132,7 @@ export default function ProdukForm() {
                 placeholder="3"
                 value={form.lead_hari}
                 onChange={set("lead_hari")}
+                error={errors.lead_hari}
                 inputMode="numeric"
               />
               <Field
@@ -135,6 +140,7 @@ export default function ProdukForm() {
                 placeholder="30"
                 value={form.termin_hari}
                 onChange={set("termin_hari")}
+                error={errors.termin_hari}
                 inputMode="numeric"
                 hint="0 = tunai"
               />
