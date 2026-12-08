@@ -8,6 +8,7 @@ import KonfirmasiPo from "./pages/KonfirmasiPo";
 import DaftarSupplier from "./pages/supplier/DaftarSupplier";
 import SupplierHome from "./pages/supplier/SupplierHome";
 import ProdukForm from "./pages/supplier/ProdukForm";
+import RfqMasuk from "./pages/supplier/RfqMasuk";
 
 export default function App() {
   return (
@@ -25,6 +26,7 @@ export default function App() {
         <Route path="/supplier/produk/baru" element={<ProdukForm />} />
         <Route path="/supplier/produk/:id" element={<ProdukForm />} />
         <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="/supplier/rfq" element={<RfqMasuk />} />
       </Routes>
     </BrowserRouter>
   );
