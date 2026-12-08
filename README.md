@@ -88,6 +88,10 @@ Fokus MVP: alur RFQ-first (broadcast RFQ ke supplier terverifikasi → bandingka
 
 **Link MVP:** Belum dipublikasikan secara online. Aplikasi dijalankan secara lokal untuk pengujian.
 
+**Menjalankan tes validasi supplier:** `npm test`
+
+Skenario uji manual panel supplier ada di `docs/uji-panel-supplier.md`.
+
 ## 4. Definition of Done (DoD) Tim
 
 MVP StokBid dinyatakan selesai apabila:
