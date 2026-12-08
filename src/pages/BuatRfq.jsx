@@ -2,75 +2,167 @@ import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { AppShell, ScreenHeader, BottomCta } from "../components/Shell";
 import { rfqDraft } from "../lib/data";
-import { getProduk, listSupplierTerverifikasi, rupiah, angka } from "../lib/api";
+import {
+  getProduk,
+  listSupplierTerverifikasi,
+  rupiah,
+  angka,
+} from "../lib/api";
 import { supabase } from "../lib/supabase";
 
-const TERM_DAYS = { Tunai: 0, "14 hari": 14, "30 hari": 30, "45 hari": 45 };
+const TERM_DAYS = {
+  Tunai: 0,
+  "14 hari": 14,
+  "30 hari": 30,
+  "45 hari": 45,
+};
 
 export default function BuatRfq() {
   const nav = useNavigate();
   const [sp] = useSearchParams();
   const produkId = sp.get("produk");
+
   const [term, setTerm] = useState(rfqDraft.activeTerm);
   const [qty, setQty] = useState(500);
   const [barang, setBarang] = useState(null);
-  const [ready, setReady] = useState(!produkId);
+  const [ready, setReady] = useState(false);
   const [suppliers, setSuppliers] = useState([]);
+  const [suppliersReady, setSuppliersReady] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  // Mengambil detail produk berdasarkan ID dari katalog
   useEffect(() => {
-    if (!produkId) return;
     let alive = true;
-    (async () => {
-      const { data: p, error: pe } = await getProduk(produkId);
-      if (!alive) return;
-      if (pe) setError(pe.message);
-      if (!p) {
-        setError((prev) => prev || "Produk tidak ditemukan.");
+
+    async function loadProduk() {
+      if (!produkId) {
+        setError("Silakan pilih produk terlebih dahulu dari katalog.");
         setReady(true);
         return;
       }
-      setBarang(p);
-      const moq = Number(p.moq) > 0 ? Number(p.moq) : 0;
-      setQty(moq > 0 ? Math.ceil(moq / 100) * 100 : 500);
-      const t = Number(p.termin_hari);
-      setTerm(t === 0 ? "Tunai" : `${t} hari`);
-      setReady(true);
-    })();
+
+      try {
+        const { data, error: e } = await getProduk(produkId);
+
+        if (!alive) return;
+
+        if (e) throw e;
+
+        if (!data) {
+          setError("Produk tidak ditemukan.");
+          setReady(true);
+          return;
+        }
+
+        if (data.suppliers?.status_verifikasi !== "terverifikasi") {
+          setError("Supplier produk ini belum terverifikasi.");
+          setReady(true);
+          return;
+        }
+
+        setBarang(data);
+
+        const moq = Number(data.moq) || 0;
+        const initialQty = Math.max(100, moq);
+        setQty(Math.ceil(initialQty / 100) * 100);
+
+        const termin = Number(data.termin_hari);
+        setTerm(
+          termin === 0
+            ? "Tunai"
+            : `${termin} hari`
+        );
+
+        setError("");
+        setReady(true);
+      } catch (e) {
+        if (alive) {
+          setError(e.message || "Gagal mengambil data produk.");
+          setReady(true);
+        }
+      }
+    }
+
+    loadProduk();
+
     return () => {
       alive = false;
     };
   }, [produkId]);
 
+  // Mengambil daftar supplier terverifikasi
   useEffect(() => {
     let alive = true;
-    (async () => {
-      const { data, error: e } = await listSupplierTerverifikasi();
-      if (!alive) return;
-      if (e) setError(e.message);
-      else setSuppliers(data || []);
-    })();
+
+    async function loadSuppliers() {
+      try {
+        const { data, error: e } = await listSupplierTerverifikasi();
+
+        if (!alive) return;
+
+        if (e) throw e;
+
+        setSuppliers(data || []);
+      } catch (e) {
+        if (alive) {
+          setError(
+            e.message || "Gagal mengambil daftar supplier."
+          );
+        }
+      } finally {
+        if (alive) setSuppliersReady(true);
+      }
+    }
+
+    loadSuppliers();
+
     return () => {
       alive = false;
     };
   }, []);
 
   const moq = Number(barang?.moq) || 0;
+  const minQty = Math.max(100, moq);
   const step = 100;
   const harga = Number(barang?.harga) || 0;
   const estTotal = Math.round(qty * harga);
+
   const namaBarang = barang?.nama || rfqDraft.product;
   const satuan = barang?.satuan || "kg";
-  const minQty = Math.max(100, moq);
-  const ctaLabel = loading ? "Mengirim..." : suppliers.length > 0 ? `Kirim ke ${suppliers.length} Supplier` : "Kirim RFQ";
+
   const supplierLine = barang
     ? `Harga akun ${rupiah(barang.harga)}/${satuan} · MOQ ${angka(barang.moq)} ${satuan} · lead ${barang.lead_hari} hari`
     : rfqDraft.supplierLine;
 
+  const ctaLabel = loading
+    ? "Mengirim..."
+    : `Kirim ke ${suppliers.length} Supplier`;
+
+  const deadlineDate = new Date();
+  deadlineDate.setDate(deadlineDate.getDate() + 7);
+
+  const deadlineLabel = deadlineDate.toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "long",
+  });
+
+  const deadlineYear = deadlineDate.getFullYear();
+
+  const formReady =
+    ready &&
+    suppliersReady &&
+    barang !== null &&
+    suppliers.length > 0 &&
+    Boolean(supabase);
+
   return (
     <AppShell active="rfq" onNavigate={nav}>
-      <ScreenHeader title="Buat RFQ" back onBack={() => nav("/")} />
+      <ScreenHeader
+        title="Buat RFQ"
+        back
+        onBack={() => nav(-1)}
+      />
 
       <div className="px-6">
         <div className="flex items-center gap-2">
@@ -80,40 +172,79 @@ export default function BuatRfq() {
         </div>
 
         <div className="mt-4 space-y-2.5">
+          {/* Barang */}
           <div className="rounded-[18px] border border-[#E6ECF2] bg-white px-4 py-3.5">
-            <p className="text-[10px] font-bold tracking-[0.08em] text-muted uppercase">Barang</p>
+            <p className="text-[10px] font-bold tracking-[0.08em] text-muted uppercase">
+              Barang
+            </p>
+
             <div className="mt-1.5 flex items-center justify-between gap-3">
               <div>
-                <p className="text-[14px] font-bold text-ink">{namaBarang}</p>
-                <p className="mt-1 text-[11px] font-medium leading-relaxed text-muted">{supplierLine}</p>
+                <p className="text-[14px] font-bold text-ink">
+                  {ready ? namaBarang : "Memuat produk..."}
+                </p>
+
+                <p className="mt-1 text-[11px] font-medium leading-relaxed text-muted">
+                  {supplierLine}
+                </p>
               </div>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A97A8" strokeWidth="2">
+
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#8A97A8"
+                strokeWidth="2"
+              >
                 <path d="m9 6 6 6-6 6" />
               </svg>
             </div>
           </div>
 
+          {/* Jumlah */}
           <div className="rounded-[18px] border border-[#E6ECF2] bg-white px-4 py-3.5">
-            <p className="text-[10px] font-bold tracking-[0.08em] text-muted uppercase">Jumlah</p>
+            <p className="text-[10px] font-bold tracking-[0.08em] text-muted uppercase">
+              Jumlah
+            </p>
+
             <div className="mt-1.5 flex items-center justify-between gap-3">
               <div>
                 <p className="text-[19px] font-extrabold tracking-tight text-ink">
                   {angka(qty)} {satuan}
                 </p>
+
                 <p className="mt-1 text-[11px] font-medium text-muted">
-                  {barang ? `MOQ ${angka(moq)} ${satuan}` : rfqDraft.qtyHint}
+                  {barang
+                    ? `MOQ ${angka(moq)} ${satuan}`
+                    : rfqDraft.qtyHint}
                 </p>
               </div>
+
               <div className="flex items-center gap-2">
                 <QtyBtn
-                  onClick={() => setQty((v) => Math.max(minQty, v - step))}
+                  onClick={() =>
+                    setQty((v) => Math.max(minQty, v - step))
+                  }
                   label="Kurangi"
-                  disabled={qty <= minQty}
+                  disabled={qty <= minQty || loading}
                 >
                   <span className="block h-[2px] w-4 rounded bg-ink" />
                 </QtyBtn>
-                <QtyBtn onClick={() => setQty((v) => v + step)} label="Tambah">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+
+                <QtyBtn
+                  onClick={() => setQty((v) => v + step)}
+                  label="Tambah"
+                  disabled={loading}
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
                     <path d="M12 5v14M5 12h14" />
                   </svg>
                 </QtyBtn>
@@ -121,33 +252,63 @@ export default function BuatRfq() {
             </div>
           </div>
 
+          {/* Kota dan batas kirim */}
           <div className="grid grid-cols-2 gap-2.5">
             <div className="rounded-[18px] border border-[#E6ECF2] bg-white px-4 py-3.5">
-              <p className="text-[10px] font-bold tracking-[0.08em] text-muted uppercase">Kota kirim</p>
-              <p className="mt-1.5 text-[14px] font-bold text-ink">{rfqDraft.city}</p>
-              <p className="mt-1 text-[11px] font-medium text-muted">{rfqDraft.cityHint}</p>
+              <p className="text-[10px] font-bold tracking-[0.08em] text-muted uppercase">
+                Kota kirim
+              </p>
+
+              <p className="mt-1.5 text-[14px] font-bold text-ink">
+                {rfqDraft.city}
+              </p>
+
+              <p className="mt-1 text-[11px] font-medium text-muted">
+                {rfqDraft.cityHint}
+              </p>
             </div>
+
             <div className="rounded-[18px] border border-[#E6ECF2] bg-white px-4 py-3.5">
-              <p className="text-[10px] font-bold tracking-[0.08em] text-muted uppercase">Batas kirim</p>
-              <p className="mt-1.5 text-[14px] font-bold text-ink">{rfqDraft.deadline}</p>
-              <p className="mt-1 text-[11px] font-medium text-muted">{rfqDraft.deadlineYear}</p>
+              <p className="text-[10px] font-bold tracking-[0.08em] text-muted uppercase">
+                Batas kirim
+              </p>
+
+              <p className="mt-1.5 text-[14px] font-bold text-ink">
+                {deadlineLabel}
+              </p>
+
+              <p className="mt-1 text-[11px] font-medium text-muted">
+                {deadlineYear}
+              </p>
             </div>
           </div>
 
+          {/* Termin */}
           <div className="pt-1">
             <div className="flex items-end justify-between">
-              <p className="text-[13px] font-bold text-ink">Termin diminta</p>
-              <p className="text-[11px] font-medium text-muted">{rfqDraft.termHint}</p>
+              <p className="text-[13px] font-bold text-ink">
+                Termin diminta
+              </p>
+
+              <p className="text-[11px] font-medium text-muted">
+                {rfqDraft.termHint}
+              </p>
             </div>
+
             <div className="mt-2.5 flex flex-wrap gap-2">
               {rfqDraft.terms.map((t) => {
                 const on = t === term;
+
                 return (
                   <button
                     key={t}
+                    type="button"
+                    disabled={loading}
                     onClick={() => setTerm(t)}
                     className={`rounded-full px-4 py-[7px] text-[12px] font-semibold ${
-                      on ? "bg-soft text-brand-dark" : "bg-chip text-muted"
+                      on
+                        ? "bg-soft text-brand-dark"
+                        : "bg-chip text-muted"
                     }`}
                   >
                     {t}
@@ -157,36 +318,65 @@ export default function BuatRfq() {
             </div>
           </div>
 
+          {/* Informasi broadcast */}
           <div className="flex items-start gap-3 rounded-[18px] bg-blue-soft px-4 py-3.5">
             <div className="mt-0.5 text-blue">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+              >
                 <path d="M12 3 20 6v5c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V6l8-3Z" />
               </svg>
             </div>
+
             <div>
               <p className="text-[12px] font-bold text-blue-dark">
-                {ready && suppliers.length > 0
-                  ? `Dikirim ke ${suppliers.length} supplier terverifikasi`
-                  : "Memuat supplier terverifikasi..."}
+                {!suppliersReady
+                  ? "Memuat supplier terverifikasi..."
+                  : `Dikirim ke ${suppliers.length} supplier terverifikasi`}
               </p>
-              <p className="mt-1 text-[11px] font-medium text-blue-dark/70">{rfqDraft.broadcastSub}</p>
+
+              <p className="mt-1 text-[11px] font-medium text-blue-dark/70">
+                {rfqDraft.broadcastSub}
+              </p>
             </div>
           </div>
 
+          {/* Estimasi total */}
           <div className="flex items-end justify-between pt-1">
             <div>
-              <p className="text-[12px] font-medium text-muted">Estimasi total</p>
-              <p className="mt-1 text-[23px] font-extrabold tracking-tight text-ink">{rupiah(estTotal)}</p>
+              <p className="text-[12px] font-medium text-muted">
+                Estimasi total
+              </p>
+
+              <p className="mt-1 text-[23px] font-extrabold tracking-tight text-ink">
+                {rupiah(estTotal)}
+              </p>
             </div>
-            <p className="text-[11px] font-medium text-muted">{barang ? "sudah termasuk ongkir" : rfqDraft.estNote}</p>
+
+            <p className="text-[11px] font-medium text-muted">
+              {barang ? "Estimasi berdasarkan harga produk" : rfqDraft.estNote}
+            </p>
           </div>
 
-          {error ? <p className="text-[11px] font-semibold text-red-600">{error}</p> : null}
+          {error && (
+            <p className="text-[11px] font-semibold text-red-600">
+              {error}
+            </p>
+          )}
         </div>
 
         <div className="h-2" />
       </div>
-      <BottomCta onClick={handleKirim} disabled={loading || !ready || !barang}>
+
+      <BottomCta
+        onClick={handleKirim}
+        disabled={loading || !formReady}
+      >
         {ctaLabel}
       </BottomCta>
     </AppShell>
@@ -194,47 +384,98 @@ export default function BuatRfq() {
 
   async function handleKirim() {
     setError("");
+
     if (!supabase) {
       setError("Supabase belum dikonfigurasi (.env).");
       return;
     }
-    if (qty < minQty) {
+
+    if (!barang || !produkId) {
+      setError("Silakan pilih produk dari katalog terlebih dahulu.");
+      return;
+    }
+
+    if (!Number.isFinite(qty) || qty < minQty) {
       setError(`Jumlah minimal ${angka(minQty)} ${satuan} (MOQ).`);
       return;
     }
+
+    if (!suppliersReady) {
+      setError("Daftar supplier masih dimuat.");
+      return;
+    }
+
     if (suppliers.length < 1) {
       setError("Belum ada supplier terverifikasi untuk diundang.");
       return;
     }
-    if (!ready) {
-      setError("Data produk belum siap.");
+
+    if (!TERM_DAYS.hasOwnProperty(term)) {
+      setError("Silakan pilih termin pembayaran yang tersedia.");
       return;
     }
+
     setLoading(true);
+
+    let rfqId = null;
+
     try {
-      const deadline = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
-      const { data: rfq, error: e1 } = await supabase
+      const deadline = new Date();
+      deadline.setDate(deadline.getDate() + 7);
+
+      const deadlineValue = deadline.toISOString().slice(0, 10);
+
+      // Simpan RFQ
+      const { data: rfq, error: rfqError } = await supabase
         .from("rfqs")
         .insert({
           buyer_name: "PT Sinar Jaya",
           produk: namaBarang,
           qty_kg: qty,
           kota_kirim: rfqDraft.city,
-          deadline,
-          termin_hari: TERM_DAYS[term] ?? null,
+          deadline: deadlineValue,
+          termin_hari: TERM_DAYS[term],
           status: "terkirim",
         })
         .select("id")
         .single();
-      if (e1) throw e1;
 
-      const invites = suppliers.map((s) => ({ rfq_id: rfq.id, supplier_id: s.id }));
-      const { error: e2 } = await supabase.from("rfq_invites").insert(invites);
-      if (e2) throw e2;
+      if (rfqError) throw rfqError;
 
+      rfqId = rfq.id;
+
+      // Siapkan undangan untuk semua supplier terverifikasi
+      const invites = suppliers.map((s) => ({
+        rfq_id: rfq.id,
+        supplier_id: s.id,
+      }));
+
+      const { error: inviteError } = await supabase
+        .from("rfq_invites")
+        .insert(invites);
+
+      if (inviteError) throw inviteError;
+
+      // Berhasil
       nav(`/rfq/${rfq.id}/quotes`);
     } catch (e) {
-      setError(e.message || "Gagal mengirim RFQ.");
+      // Jika undangan gagal, hapus RFQ agar tidak tertinggal
+      if (rfqId) {
+        const { error: cleanupError } = await supabase
+          .from("rfqs")
+          .delete()
+          .eq("id", rfqId);
+
+        if (cleanupError) {
+          setError(
+            `Undangan supplier gagal dan RFQ belum berhasil dibersihkan. ${cleanupError.message}`
+          );
+        } else {
+          setError(e.message || "Gagal mengirim RFQ.");
+        }
+      } else {
+        setError(e.message || "Gagal mengirim RFQ.");
+      }
     } finally {
       setLoading(false);
     }
@@ -250,11 +491,14 @@ function Step({ n, label, active }) {
     >
       <span
         className={`inline-flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-bold ${
-          active ? "bg-brand text-white" : "bg-[#D7DEE7] text-white"
+          active
+            ? "bg-brand text-white"
+            : "bg-[#D7DEE7] text-white"
         }`}
       >
         {n}
       </span>
+
       {label}
     </span>
   );
@@ -263,6 +507,7 @@ function Step({ n, label, active }) {
 function QtyBtn({ onClick, label, children, disabled }) {
   return (
     <button
+      type="button"
       onClick={onClick}
       aria-label={label}
       disabled={disabled}
