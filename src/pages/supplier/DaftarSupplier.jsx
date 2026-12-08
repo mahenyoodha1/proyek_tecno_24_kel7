@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { AppShell, ScreenHeader, BottomCta } from "../../components/Shell";
 import { Field } from "../../components/Field";
 import { createSupplier, setSupplierId } from "../../lib/api";
+import { validateSupplier, digits } from "../../lib/validate";
 import { supabase } from "../../lib/supabase";
 
 const empty = { nama: "", nib: "", npwp: "", rekening: "" };
@@ -10,15 +11,23 @@ const empty = { nama: "", nib: "", npwp: "", rekening: "" };
 export default function DaftarSupplier() {
   const nav = useNavigate();
   const [form, setForm] = useState(empty);
+  const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const set = (k) => (e) => {
+    setForm((f) => ({ ...f, [k]: e.target.value }));
+    if (errors[k]) setErrors((x) => ({ ...x, [k]: undefined }));
+  };
+  // NIB: hanya angka, maksimal 13 digit
+  const setNib = (e) => set("nib")({ target: { value: digits(e.target.value).slice(0, 13) } });
 
   async function handleDaftar() {
     setError("");
-    if (!form.nama.trim() || !form.nib.trim() || !form.npwp.trim() || !form.rekening.trim()) {
-      setError("Nama, NIB, NPWP, dan rekening wajib diisi.");
+    const errs = validateSupplier(form);
+    setErrors(errs);
+    if (Object.keys(errs).length) {
+      setError("Periksa kembali isian yang ditandai merah.");
       return;
     }
     if (!supabase) {
@@ -52,21 +61,34 @@ export default function DaftarSupplier() {
         </div>
 
         <div className="mt-4 space-y-3">
-          <Field label="Nama perusahaan" placeholder="PT Sumber Manis" value={form.nama} onChange={set("nama")} />
-          <Field label="NIB" placeholder="1234567890123" value={form.nib} onChange={set("nib")} inputMode="numeric" />
+          <Field label="Nama perusahaan" placeholder="PT Sumber Manis" value={form.nama} onChange={set("nama")} error={errors.nama} />
+          <Field
+            label="NIB"
+            placeholder="1234567890123"
+            value={form.nib}
+            onChange={setNib}
+            inputMode="numeric"
+            maxLength={13}
+            hint="13 digit angka"
+            error={errors.nib}
+          />
           <Field
             label="NPWP"
             placeholder="11.222.333.4-123.000"
             value={form.npwp}
             onChange={set("npwp")}
             inputMode="numeric"
+            maxLength={24}
+            hint="15 atau 16 digit (titik dan strip boleh)"
+            error={errors.npwp}
           />
           <Field
             label="Rekening bank"
             placeholder="1234-5678-9012 (BCA)"
             value={form.rekening}
             onChange={set("rekening")}
-            hint="Dipakai untuk pencairan termin"
+            hint="8-16 digit. Dipakai untuk pencairan termin"
+            error={errors.rekening}
           />
         </div>
 

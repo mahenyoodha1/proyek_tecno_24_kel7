@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { digits, numOrDefault } from "./validate";
 
 export const rupiah = (n) => "Rp" + Number(n || 0).toLocaleString("id-ID");
 export const angka = (n) => Number(n || 0).toLocaleString("id-ID");
@@ -66,23 +67,29 @@ export async function getSupplier(id) {
   return { data, error };
 }
 
-/** #1 — daftar supplier; auto terverifikasi (mode demo). */
+/** #1 — daftar supplier; auto terverifikasi (mode demo). NIB disimpan sebagai angka saja dan harus unik. */
 export async function createSupplier(form) {
   if (!supabase) return { data: null, error: { message: "Supabase belum dikonfigurasi (.env)." } };
+  const nib = digits(form.nib);
+  const { data: dup, error: e0 } = await supabase.from("suppliers").select("id").eq("nib", nib).limit(1);
+  if (e0) return { data: null, error: e0 };
+  if (dup && dup.length) return { data: null, error: { message: "NIB sudah terdaftar." } };
   const { data, error } = await supabase
     .from("suppliers")
     .insert({
       nama: form.nama.trim(),
-      nib: form.nib.trim(),
+      nib,
       npwp: form.npwp.trim(),
       rekening: form.rekening.trim(),
       status_verifikasi: "terverifikasi",
     })
     .select("*")
     .single();
+  if (error?.code === "23505") return { data: null, error: { message: "NIB sudah terdaftar." } };
   return { data, error };
 }
 
+/** Simpan produk. Kolom angka kosong memakai default yang sama dengan database. */
 export async function saveProduk(form, id) {
   if (!supabase) return { data: null, error: { message: "Supabase belum dikonfigurasi (.env)." } };
   const row = {
@@ -90,26 +97,35 @@ export async function saveProduk(form, id) {
     nama: form.nama.trim(),
     grade: form.grade.trim() || null,
     satuan: form.satuan.trim() || "kg",
-    harga: Number(form.harga) || 0,
-    moq: Number(form.moq) || 0,
-    lead_hari: Number(form.lead_hari) || 0,
-    termin_hari: Number(form.termin_hari) || 0,
-    stok: Number(form.stok) || 0,
+    harga: Number(form.harga),
+    moq: numOrDefault(form, "moq"),
+    lead_hari: numOrDefault(form, "lead_hari"),
+    termin_hari: numOrDefault(form, "termin_hari"),
+    stok: numOrDefault(form, "stok"),
     kemasan: form.kemasan.trim() || null,
     lokasi: form.lokasi.trim() || null,
     catatan: form.catatan.trim() || null,
   };
   if (id) {
-    const { data, error } = await supabase.from("supplier_produk").update(row).eq("id", id).select("*").single();
+    // filter supplier_id agar tidak bisa mengubah produk supplier lain
+    const { data, error } = await supabase
+      .from("supplier_produk")
+      .update(row)
+      .eq("id", id)
+      .eq("supplier_id", form.supplier_id)
+      .select("*")
+      .single();
     return { data, error };
   }
   const { data, error } = await supabase.from("supplier_produk").insert(row).select("*").single();
   return { data, error };
 }
 
-export async function deleteProduk(id) {
+export async function deleteProduk(id, supplierId) {
   if (!supabase) return { error: { message: "Supabase belum dikonfigurasi (.env)." } };
-  const { error } = await supabase.from("supplier_produk").delete().eq("id", id);
+  let q = supabase.from("supplier_produk").delete().eq("id", id);
+  if (supplierId) q = q.eq("supplier_id", supplierId); // filter pemilik bila ID supplier diberikan
+  const { error } = await q;
   return { error };
 }
 
