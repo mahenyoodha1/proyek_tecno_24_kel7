@@ -77,6 +77,7 @@ Fokus MVP: alur RFQ-first (broadcast RFQ ke supplier terverifikasi → bandingka
 4. Jalankan migration SQL di Supabase SQL Editor (urutan):
    - `supabase/migrations/0001_init.sql`
    - `supabase/supplier_produk.sql`
+   - `supabase/revisi_validasi_supplier.sql` (aturan data & NIB unik)
 5. Jalankan aplikasi:
    ```bash
    npm run dev
