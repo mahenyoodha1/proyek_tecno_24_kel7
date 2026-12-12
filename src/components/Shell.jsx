@@ -119,6 +119,7 @@ export function Chip({ children, tone = "green" }) {
     green: "bg-soft text-brand-dark",
     amber: "bg-amber-soft text-amber",
     blue: "bg-blue-soft text-blue-dark",
+    gray: "bg-chip text-muted",
     white: "bg-white text-brand-dark",
     ghost: "bg-white/90 text-white",
   };

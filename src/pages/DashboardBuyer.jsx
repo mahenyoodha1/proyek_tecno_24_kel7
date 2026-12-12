@@ -26,7 +26,10 @@ const initialsOf = (s) =>
 
 export default function DashboardBuyer() {
   const nav = useNavigate();
-  const [items, setItems] = useState(activeRfqs);
+  // Data contoh hanya dipakai bila Supabase belum dikonfigurasi (.env kosong)
+  const [items, setItems] = useState(supabase ? [] : activeRfqs);
+  const [loadingRfq, setLoadingRfq] = useState(Boolean(supabase));
+  const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
     let alive = true;
@@ -37,8 +40,17 @@ export default function DashboardBuyer() {
         .select("id, produk, qty_kg, deadline, created_at, quotes(count)")
         .order("created_at", { ascending: false })
         .limit(10);
-      if (!alive || error || !data) return;
-      if (data.length === 0) return;
+      if (!alive) return;
+      if (error) {
+        setLoadError(error.message || "Gagal memuat daftar RFQ.");
+        setLoadingRfq(false);
+        return;
+      }
+      if (!data || data.length === 0) {
+        setItems([]);
+        setLoadingRfq(false);
+        return;
+      }
       const mapped = data.map((r) => {
         const n = r.quotes?.[0]?.count ?? 0;
         const c = chipFor(r.deadline);
@@ -53,6 +65,7 @@ export default function DashboardBuyer() {
         };
       });
       setItems(mapped);
+      setLoadingRfq(false);
     })();
     return () => {
       alive = false;
@@ -129,9 +142,15 @@ export default function DashboardBuyer() {
         </div>
 
         <div className="mt-3 space-y-2.5">
-          {items.length === 0 ? (
+          {loadingRfq ? (
+            <p className="px-4 py-6 text-center text-[11.5px] font-medium text-muted">Memuat RFQ…</p>
+          ) : loadError ? (
+            <p className="rounded-[16px] border border-dashed border-red-200 bg-red-50 px-4 py-6 text-center text-[11.5px] font-semibold text-red-600">
+              {loadError}
+            </p>
+          ) : items.length === 0 ? (
             <p className="rounded-[16px] border border-dashed border-[#D5DDE7] bg-[#F9FBFD] px-4 py-6 text-center text-[11.5px] font-medium text-muted">
-              Belum ada RFQ. Buat RFQ baru di bawah.
+              Belum ada RFQ. Pilih produk di Katalog untuk membuat RFQ.
             </p>
           ) : (
             items.map((r) => (
