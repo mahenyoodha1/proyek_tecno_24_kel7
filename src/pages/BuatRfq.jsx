@@ -37,8 +37,8 @@ export default function BuatRfq() {
 
     async function loadProduk() {
       if (!produkId) {
-        setError("Silakan pilih produk terlebih dahulu dari katalog.");
-        setReady(true);
+        // Form RFQ butuh produk; arahkan ke katalog supaya pengguna memilih dulu
+        nav("/katalog", { replace: true });
         return;
       }
 
@@ -89,7 +89,7 @@ export default function BuatRfq() {
     return () => {
       alive = false;
     };
-  }, [produkId]);
+  }, [produkId, nav]);
 
   // Mengambil daftar supplier terverifikasi
   useEffect(() => {
