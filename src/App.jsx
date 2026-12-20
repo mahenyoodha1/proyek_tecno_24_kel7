@@ -6,9 +6,11 @@ import BuatRfq from "./pages/BuatRfq";
 import BandingkanPenawaran from "./pages/BandingkanPenawaran";
 import KonfirmasiPo from "./pages/KonfirmasiPo";
 import DaftarSupplier from "./pages/supplier/DaftarSupplier";
+import MasukSupplier from "./pages/supplier/MasukSupplier";
 import SupplierHome from "./pages/supplier/SupplierHome";
 import ProdukForm from "./pages/supplier/ProdukForm";
 import RfqMasuk from "./pages/supplier/RfqMasuk";
+import KirimPenawaran from "./pages/supplier/KirimPenawaran";
 
 export default function App() {
   return (
@@ -23,10 +25,12 @@ export default function App() {
         <Route path="/po/confirm" element={<KonfirmasiPo />} />
         <Route path="/supplier" element={<SupplierHome />} />
         <Route path="/supplier/daftar" element={<DaftarSupplier />} />
+        <Route path="/supplier/masuk" element={<MasukSupplier />} />
         <Route path="/supplier/produk/baru" element={<ProdukForm />} />
         <Route path="/supplier/produk/:id" element={<ProdukForm />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
         <Route path="/supplier/rfq" element={<RfqMasuk />} />
+        <Route path="/supplier/rfq/:rfqId" element={<KirimPenawaran />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );

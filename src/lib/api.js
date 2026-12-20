@@ -1,5 +1,5 @@
 import { supabase } from "./supabase";
-import { digits, numOrDefault } from "./validate";
+import { digits, numOrDefault, hitungTotal, rfqLewatBatas } from "./validate";
 
 export const rupiah = (n) => "Rp" + Number(n || 0).toLocaleString("id-ID");
 export const angka = (n) => Number(n || 0).toLocaleString("id-ID");
@@ -146,4 +146,124 @@ export async function countSupplierTerverifikasi() {
     .select("id", { count: "exact", head: true })
     .eq("status_verifikasi", "terverifikasi");
   return count || 0;
+}
+
+// ---------- Masuk supplier (mode demo: cukup NIB, tanpa kata sandi) ----------
+export async function loginSupplierByNib(input) {
+  if (!supabase) return { data: null, error: { message: "Supabase belum dikonfigurasi (.env)." } };
+  const raw = String(input ?? "").trim();
+  const kandidat = [...new Set([raw, digits(raw)].filter(Boolean))];
+  if (!kandidat.length) return { data: null, error: { message: "NIB wajib diisi." } };
+  const { data, error } = await supabase.from("suppliers").select("id, nama, status_verifikasi").in("nib", kandidat).limit(1);
+  if (error) return { data: null, error };
+  if (!data || !data.length) {
+    return { data: null, error: { message: "NIB tidak ditemukan. Periksa lagi, atau daftar sebagai supplier baru." } };
+  }
+  return { data: data[0], error: null };
+}
+
+// ---------- Permintaan penawaran (RFQ) untuk supplier ----------
+
+/** Daftar RFQ yang mengundang supplier ini, lengkap dengan penawaran miliknya (bila ada). */
+export async function listRfqMasuk(supplierId) {
+  if (!supabase || !supplierId) return { data: [], error: null };
+  const { data: inv, error } = await supabase
+    .from("rfq_invites")
+    .select("id, rfq_id, created_at, rfqs(id, buyer_name, produk, qty_kg, kota_kirim, deadline, status, created_at)")
+    .eq("supplier_id", supplierId)
+    .order("created_at", { ascending: false });
+  if (error) return { data: [], error };
+  const rows = (inv || []).filter((i) => i.rfqs);
+  if (!rows.length) return { data: [], error: null };
+  const { data: qs, error: e2 } = await supabase
+    .from("quotes")
+    .select("id, rfq_id, total, status")
+    .eq("supplier_id", supplierId)
+    .in("rfq_id", rows.map((r) => r.rfq_id));
+  if (e2) return { data: [], error: e2 };
+  const perRfq = new Map((qs || []).map((q) => [q.rfq_id, q]));
+  return { data: rows.map((r) => ({ ...r, quote: perRfq.get(r.rfq_id) || null })), error: null };
+}
+
+/** Detail satu RFQ untuk supplier: cek undangan, ambil penawaran sendiri, dan saran isian dari produknya. */
+export async function getRfqUntukSupplier(rfqId, supplierId) {
+  if (!supabase) return { data: null, error: { message: "Supabase belum dikonfigurasi (.env)." } };
+  if (!rfqId || !supplierId) return { data: null, error: null };
+  const { data: inv, error: e0 } = await supabase
+    .from("rfq_invites")
+    .select("id")
+    .eq("rfq_id", rfqId)
+    .eq("supplier_id", supplierId)
+    .maybeSingle();
+  if (e0) return { data: null, error: e0 };
+  if (!inv) return { data: { diundang: false }, error: null };
+  const { data: rfq, error: e1 } = await supabase
+    .from("rfqs")
+    .select("id, buyer_name, produk, qty_kg, kota_kirim, deadline, status, termin_hari")
+    .eq("id", rfqId)
+    .maybeSingle();
+  if (e1) return { data: null, error: e1 };
+  if (!rfq) return { data: { diundang: false }, error: null };
+  const { data: quote, error: e2 } = await supabase
+    .from("quotes")
+    .select("*")
+    .eq("rfq_id", rfqId)
+    .eq("supplier_id", supplierId)
+    .maybeSingle();
+  if (e2) return { data: null, error: e2 };
+
+  let produk = null;
+  if (!quote) {
+    const pola = String(rfq.produk).replace(/[%_\\]/g, "\\$&");
+    const { data: p } = await supabase
+      .from("supplier_produk")
+      .select("harga, satuan, moq, lead_hari, termin_hari")
+      .eq("supplier_id", supplierId)
+      .ilike("nama", pola)
+      .limit(1);
+    if (p && p[0] && String(p[0].satuan || "kg").toLowerCase() === "kg") produk = p[0];
+  }
+  return { data: { diundang: true, rfq, quote, produk }, error: null };
+}
+
+/** Simpan penawaran baru atau perbarui yang lama (hanya selama masih berstatus "masuk"). */
+export async function saveQuote({ rfq, supplierId, form, existingId }) {
+  if (!supabase) return { data: null, error: { message: "Supabase belum dikonfigurasi (.env)." } };
+  const { data: cur, error: e0 } = await supabase.from("rfqs").select("status, deadline").eq("id", rfq.id).maybeSingle();
+  if (e0) return { data: null, error: e0 };
+  if (!cur || cur.status === "selesai" || rfqLewatBatas(cur.deadline)) {
+    return { data: null, error: { message: "RFQ sudah ditutup atau batas penawaran sudah lewat." } };
+  }
+  const row = {
+    harga_per_kg: Number(form.harga_per_kg),
+    termin_hari: Number(form.termin_hari),
+    lead_hari: Number(form.lead_hari),
+    moq_kg: Number(form.moq_kg),
+    ongkir: String(form.ongkir ?? "").trim() === "" ? 0 : Number(form.ongkir),
+    catatan: String(form.catatan ?? "").trim() || null,
+    total: hitungTotal(form, rfq.qty_kg),
+  };
+  if (existingId) {
+    const { data, error } = await supabase
+      .from("quotes")
+      .update(row)
+      .eq("id", existingId)
+      .eq("supplier_id", supplierId)
+      .eq("status", "masuk")
+      .select("*")
+      .maybeSingle();
+    if (!error && !data) {
+      return { data: null, error: { message: "Penawaran tidak bisa diubah (sudah dipilih atau ditolak buyer)." } };
+    }
+    return { data, error };
+  }
+  const { data, error } = await supabase
+    .from("quotes")
+    .insert({ ...row, rfq_id: rfq.id, supplier_id: supplierId, status: "masuk" })
+    .select("*")
+    .single();
+  if (error?.code === "23505") {
+    return { data: null, error: { message: "Anda sudah mengirim penawaran untuk RFQ ini. Muat ulang halaman untuk mengubahnya." } };
+  }
+  return { data, error };
 }
