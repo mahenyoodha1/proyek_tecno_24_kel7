@@ -69,3 +69,54 @@ export function validateProduk(form) {
   }
   return e;
 }
+
+// ---------- Penawaran supplier ----------
+
+/** Total penawaran = harga per kg x jumlah RFQ + ongkir. 0 bila isian belum valid. */
+export function hitungTotal(form, qty) {
+  const hargaRaw = String(form.harga_per_kg ?? "").trim();
+  const ongkirRaw = String(form.ongkir ?? "").trim();
+  if (THOUSANDS.test(hargaRaw) || THOUSANDS.test(ongkirRaw)) return 0;
+  const harga = toNum(form.harga_per_kg);
+  const ongkir = toNum(form.ongkir) ?? 0;
+  const q = Number(qty);
+  if (harga === null || Number.isNaN(harga) || harga <= 0) return 0;
+  if (Number.isNaN(ongkir) || ongkir < 0 || !(q > 0)) return 0;
+  return Math.round(harga * q + ongkir);
+}
+
+/** true bila tanggal batas (YYYY-MM-DD) sudah lewat dibanding hari ini (waktu lokal). */
+export function rfqLewatBatas(deadline, now = new Date()) {
+  if (!deadline) return false;
+  const p = (n) => String(n).padStart(2, "0");
+  const hariIni = `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
+  return String(deadline).slice(0, 10) < hariIni;
+}
+
+/** Validasi form penawaran. rfq dipakai untuk membandingkan MOQ dengan jumlah yang diminta. */
+export function validateQuote(form, rfq = {}) {
+  const e = {};
+  const cek = (key, label, { wajib = false, bulat = false, positif = false } = {}) => {
+    const raw = String(form[key] ?? "").trim();
+    if (raw === "") return wajib ? `${label} wajib diisi.` : null;
+    if (THOUSANDS.test(raw)) return `${label}: tulis angka tanpa titik ribuan (contoh 14200).`;
+    const n = Number(raw);
+    if (Number.isNaN(n)) return `${label} harus berupa angka.`;
+    if (positif ? n <= 0 : n < 0) return positif ? `${label} harus lebih dari 0.` : `${label} tidak boleh negatif.`;
+    if (bulat && !Number.isInteger(n)) return `${label} harus bilangan bulat.`;
+    return null;
+  };
+  const set = (k, msg) => {
+    if (msg) e[k] = msg;
+  };
+  set("harga_per_kg", cek("harga_per_kg", "Harga per kg", { wajib: true, positif: true }));
+  set("termin_hari", cek("termin_hari", "Termin", { wajib: true, bulat: true }));
+  set("lead_hari", cek("lead_hari", "Lead time", { wajib: true, bulat: true }));
+  set("moq_kg", cek("moq_kg", "MOQ", { wajib: true }));
+  set("ongkir", cek("ongkir", "Ongkir"));
+  if (!e.moq_kg && rfq.qty_kg && Number(form.moq_kg) > Number(rfq.qty_kg)) {
+    e.moq_kg = `MOQ melebihi jumlah RFQ (${rfq.qty_kg} kg).`;
+  }
+  if (String(form.catatan ?? "").length > 300) e.catatan = "Catatan maksimal 300 karakter.";
+  return e;
+}
