@@ -22,7 +22,12 @@ export default function SupplierHome() {
     (async () => {
       const { data: sp, error: e1 } = await getSupplier(sid);
       if (!alive) return;
-      if (e1) setError(e1.message);
+      if (e1) {
+        // Gangguan koneksi: jangan keluarkan akun
+        setError(e1.message);
+        setLoading(false);
+        return;
+      }
       if (!sp) {
         clearSupplierId();
         setSid("");

@@ -154,7 +154,7 @@ export default function KirimPenawaran() {
               <div className="mt-3 grid grid-cols-3 gap-2">
                 <div className="rounded-[12px] bg-mist p-2.5">
                   <p className="text-[10px] text-muted">Jumlah</p>
-                  <p className="mt-1 text-[12px] font-bold text-ink">{angka(rfq.qty_kg)} kg</p>
+                  <p className="mt-1 text-[12px] font-bold text-ink">{angka(rfq.qty_kg)} {rfq.satuan}</p>
                 </div>
                 <div className="rounded-[12px] bg-mist p-2.5">
                   <p className="text-[10px] text-muted">Batas</p>
@@ -182,7 +182,7 @@ export default function KirimPenawaran() {
 
             <fieldset disabled={terkunci || saving} className="mt-4 space-y-3 border-0 p-0">
               <Field
-                label="Harga per kg (Rp)"
+                label={`Harga per ${rfq.satuan} (Rp)`}
                 placeholder="14000"
                 value={form.harga_per_kg}
                 onChange={set("harga_per_kg")}
@@ -211,7 +211,7 @@ export default function KirimPenawaran() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <Field
-                  label="MOQ (kg)"
+                  label={`MOQ (${rfq.satuan})`}
                   placeholder="100"
                   value={form.moq_kg}
                   onChange={set("moq_kg")}
@@ -241,7 +241,7 @@ export default function KirimPenawaran() {
 
             <div className="mt-4 rounded-[18px] bg-soft p-4">
               <div className="flex items-center justify-between text-[11.5px] font-medium text-body">
-                <span>Subtotal (harga × {angka(rfq.qty_kg)} kg)</span>
+                <span>Subtotal (harga × {angka(rfq.qty_kg)} {rfq.satuan})</span>
                 <span className="font-bold text-ink">{rupiah(subtotal)}</span>
               </div>
               <div className="mt-1.5 flex items-center justify-between text-[11.5px] font-medium text-body">

@@ -103,7 +103,7 @@ export default function RfqMasuk() {
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   <div className="rounded-[12px] bg-mist p-3">
                     <p className="text-[10px] text-muted">Jumlah</p>
-                    <p className="mt-1 text-[12px] font-bold text-ink">{angka(rfq.qty_kg)} kg</p>
+                    <p className="mt-1 text-[12px] font-bold text-ink">{angka(rfq.qty_kg)} {rfq.satuan}</p>
                   </div>
                   <div className="rounded-[12px] bg-mist p-3">
                     <p className="text-[10px] text-muted">Batas penawaran</p>

@@ -9,6 +9,7 @@ import {
   angka,
 } from "../lib/api";
 import { supabase } from "../lib/supabase";
+import { SATUAN, normSatuan } from "../lib/validate";
 
 const TERM_DAYS = {
   Tunai: 0,
@@ -24,6 +25,7 @@ export default function BuatRfq() {
 
   const [term, setTerm] = useState(rfqDraft.activeTerm);
   const [qty, setQty] = useState(500);
+  const [kota, setKota] = useState(rfqDraft.city);
   const [barang, setBarang] = useState(null);
   const [ready, setReady] = useState(false);
   const [suppliers, setSuppliers] = useState([]);
@@ -64,8 +66,7 @@ export default function BuatRfq() {
         setBarang(data);
 
         const moq = Number(data.moq) || 0;
-        const initialQty = Math.max(100, moq);
-        setQty(Math.ceil(initialQty / 100) * 100);
+        setQty(Math.max(100, moq));
 
         const termin = Number(data.termin_hari);
         setTerm(
@@ -123,13 +124,13 @@ export default function BuatRfq() {
   }, []);
 
   const moq = Number(barang?.moq) || 0;
-  const minQty = Math.max(100, moq);
-  const step = 100;
+  const minQty = Math.max(1, moq);
+  const step = satuan === "kL" ? 1 : 100;
   const harga = Number(barang?.harga) || 0;
   const estTotal = Math.round(qty * harga);
 
   const namaBarang = barang?.nama || rfqDraft.product;
-  const satuan = barang?.satuan || "kg";
+  const satuan = normSatuan(barang?.satuan || "kg");
 
   const supplierLine = barang
     ? `Harga akun ${rupiah(barang.harga)}/${satuan} · MOQ ${angka(barang.moq)} ${satuan} · lead ${barang.lead_hari} hari`
@@ -210,9 +211,18 @@ export default function BuatRfq() {
 
             <div className="mt-1.5 flex items-center justify-between gap-3">
               <div>
-                <p className="text-[19px] font-extrabold tracking-tight text-ink">
-                  {angka(qty)} {satuan}
-                </p>
+                <label className="flex items-baseline gap-1 text-[19px] font-extrabold tracking-tight text-ink">
+                  <input
+                    type="number"
+                    min={minQty}
+                    value={qty || ""}
+                    onChange={(e) => setQty(Number(e.target.value))}
+                    disabled={loading}
+                    aria-label="Jumlah"
+                    className="w-24 border-b border-[#D5DDE7] bg-transparent"
+                  />
+                  {satuan}
+                </label>
 
                 <p className="mt-1 text-[11px] font-medium text-muted">
                   {barang
@@ -259,12 +269,16 @@ export default function BuatRfq() {
                 Kota kirim
               </p>
 
-              <p className="mt-1.5 text-[14px] font-bold text-ink">
-                {rfqDraft.city}
-              </p>
+              <input
+                value={kota}
+                onChange={(e) => setKota(e.target.value)}
+                disabled={loading}
+                aria-label="Kota kirim"
+                className="mt-1.5 w-full border-b border-[#D5DDE7] bg-transparent text-[14px] font-bold text-ink"
+              />
 
               <p className="mt-1 text-[11px] font-medium text-muted">
-                {rfqDraft.cityHint}
+                Bisa diubah
               </p>
             </div>
 
@@ -400,6 +414,16 @@ export default function BuatRfq() {
       return;
     }
 
+    if (!SATUAN.includes(satuan)) {
+      setError("RFQ hanya mendukung satuan kg atau kL.");
+      return;
+    }
+
+    if (!kota.trim()) {
+      setError("Kota kirim wajib diisi.");
+      return;
+    }
+
     if (!suppliersReady) {
       setError("Daftar supplier masih dimuat.");
       return;
@@ -432,7 +456,8 @@ export default function BuatRfq() {
           buyer_name: "PT Sinar Jaya",
           produk: namaBarang,
           qty_kg: qty,
-          kota_kirim: rfqDraft.city,
+          satuan,
+          kota_kirim: kota.trim(),
           deadline: deadlineValue,
           termin_hari: TERM_DAYS[term],
           status: "terkirim",

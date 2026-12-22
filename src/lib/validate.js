@@ -1,5 +1,13 @@
 // Validasi & normalisasi panel supplier (fungsi murni, mudah diuji).
 
+export const SATUAN = ["kg", "kL"];
+
+/** Samakan huruf besar-kecil, mis. "KL" atau "kl" menjadi "kL". */
+export const normSatuan = (v) => {
+  const s = String(v ?? "").trim().toLowerCase();
+  return SATUAN.find((x) => x.toLowerCase() === s) || s;
+};
+
 export const digits = (v) => String(v ?? "").replace(/\D/g, "");
 
 const THOUSANDS = /^\d{1,3}(\.\d{3})+$/; // contoh: 14.200 (mudah salah terbaca 14,2)
@@ -39,7 +47,9 @@ export function validateSupplier(form) {
 export function validateProduk(form) {
   const e = {};
   if (!String(form.nama ?? "").trim()) e.nama = "Nama produk wajib diisi.";
-  if (!String(form.satuan ?? "").trim()) e.satuan = "Satuan wajib diisi.";
+  const satuan = normSatuan(form.satuan);
+  if (!satuan) e.satuan = "Satuan wajib diisi.";
+  else if (!SATUAN.includes(satuan)) e.satuan = "Satuan harus kg atau kL.";
 
   const checkNum = (key, label, { integer = false } = {}) => {
     const raw = String(form[key] ?? "").trim();
@@ -109,13 +119,13 @@ export function validateQuote(form, rfq = {}) {
   const set = (k, msg) => {
     if (msg) e[k] = msg;
   };
-  set("harga_per_kg", cek("harga_per_kg", "Harga per kg", { wajib: true, positif: true }));
+  set("harga_per_kg", cek("harga_per_kg", `Harga per ${rfq.satuan || "kg"}`, { wajib: true, positif: true }));
   set("termin_hari", cek("termin_hari", "Termin", { wajib: true, bulat: true }));
   set("lead_hari", cek("lead_hari", "Lead time", { wajib: true, bulat: true }));
   set("moq_kg", cek("moq_kg", "MOQ", { wajib: true }));
   set("ongkir", cek("ongkir", "Ongkir"));
   if (!e.moq_kg && rfq.qty_kg && Number(form.moq_kg) > Number(rfq.qty_kg)) {
-    e.moq_kg = `MOQ melebihi jumlah RFQ (${rfq.qty_kg} kg).`;
+    e.moq_kg = `MOQ melebihi jumlah RFQ (${rfq.qty_kg} ${rfq.satuan || "kg"}).`;
   }
   if (String(form.catatan ?? "").length > 300) e.catatan = "Catatan maksimal 300 karakter.";
   return e;

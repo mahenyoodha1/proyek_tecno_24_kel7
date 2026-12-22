@@ -37,7 +37,7 @@ export default function DashboardBuyer() {
       if (!supabase) return;
       const { data, error } = await supabase
         .from("rfqs")
-        .select("id, produk, qty_kg, deadline, created_at, quotes(count)")
+        .select("id, produk, qty_kg, satuan, deadline, created_at, quotes(count)")
         .order("created_at", { ascending: false })
         .limit(10);
       if (!alive) return;
@@ -58,7 +58,7 @@ export default function DashboardBuyer() {
           key: r.id,
           initial: initialsOf(r.produk),
           product: r.produk,
-          detail: `${Number(r.qty_kg)} kg · ${n} penawaran masuk`,
+          detail: `${Number(r.qty_kg)} ${r.satuan} · ${n} penawaran masuk`,
           chip: c.chip,
           tone: c.tone,
           to: `/rfq/${r.id}/quotes`,

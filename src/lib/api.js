@@ -1,5 +1,5 @@
 import { supabase } from "./supabase";
-import { digits, numOrDefault, hitungTotal, rfqLewatBatas } from "./validate";
+import { digits, numOrDefault, hitungTotal, rfqLewatBatas, normSatuan } from "./validate";
 
 export const rupiah = (n) => "Rp" + Number(n || 0).toLocaleString("id-ID");
 export const angka = (n) => Number(n || 0).toLocaleString("id-ID");
@@ -96,7 +96,7 @@ export async function saveProduk(form, id) {
     supplier_id: form.supplier_id,
     nama: form.nama.trim(),
     grade: form.grade.trim() || null,
-    satuan: form.satuan.trim() || "kg",
+    satuan: normSatuan(form.satuan) || "kg",
     harga: Number(form.harga),
     moq: numOrDefault(form, "moq"),
     lead_hari: numOrDefault(form, "lead_hari"),
@@ -169,7 +169,7 @@ export async function listRfqMasuk(supplierId) {
   if (!supabase || !supplierId) return { data: [], error: null };
   const { data: inv, error } = await supabase
     .from("rfq_invites")
-    .select("id, rfq_id, created_at, rfqs(id, buyer_name, produk, qty_kg, kota_kirim, deadline, status, created_at)")
+    .select("id, rfq_id, created_at, rfqs(id, buyer_name, produk, qty_kg, satuan, kota_kirim, deadline, status, created_at)")
     .eq("supplier_id", supplierId)
     .order("created_at", { ascending: false });
   if (error) return { data: [], error };
@@ -199,7 +199,7 @@ export async function getRfqUntukSupplier(rfqId, supplierId) {
   if (!inv) return { data: { diundang: false }, error: null };
   const { data: rfq, error: e1 } = await supabase
     .from("rfqs")
-    .select("id, buyer_name, produk, qty_kg, kota_kirim, deadline, status, termin_hari")
+    .select("id, buyer_name, produk, qty_kg, satuan, kota_kirim, deadline, status, termin_hari")
     .eq("id", rfqId)
     .maybeSingle();
   if (e1) return { data: null, error: e1 };
@@ -221,7 +221,7 @@ export async function getRfqUntukSupplier(rfqId, supplierId) {
       .eq("supplier_id", supplierId)
       .ilike("nama", pola)
       .limit(1);
-    if (p && p[0] && String(p[0].satuan || "kg").toLowerCase() === "kg") produk = p[0];
+    if (p && p[0] && normSatuan(p[0].satuan || "kg") === rfq.satuan) produk = p[0];
   }
   return { data: { diundang: true, rfq, quote, produk }, error: null };
 }

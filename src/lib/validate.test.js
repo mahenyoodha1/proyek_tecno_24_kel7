@@ -83,3 +83,8 @@ test("rfqLewatBatas membandingkan tanggal batas dengan hari ini", () => {
   assert.equal(rfqLewatBatas("2026-01-16", sekarang), false);
   assert.equal(rfqLewatBatas(null, sekarang), false);
 });
+
+test("satuan produk: kg dan kL diterima, lainnya ditolak", () => {
+  for (const satuan of ["kg", "kL", "kl"]) assert.equal(validateProduk({ nama: "Minyak", satuan, harga: "15000" }).satuan, undefined);
+  assert.ok(validateProduk({ nama: "Minyak", satuan: "karung", harga: "15000" }).satuan);
+});

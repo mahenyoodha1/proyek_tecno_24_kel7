@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { AppShell, ScreenHeader, BottomCta } from "../../components/Shell";
 import { Field, FieldArea } from "../../components/Field";
 import { getSupplierId, getProduk, saveProduk } from "../../lib/api";
-import { validateProduk } from "../../lib/validate";
+import { validateProduk, normSatuan } from "../../lib/validate";
 
 const blank = {
   nama: "",
@@ -60,7 +60,7 @@ export default function ProdukForm() {
       setForm({
         nama: data.nama || "",
         grade: data.grade || "",
-        satuan: data.satuan || "kg",
+        satuan: normSatuan(data.satuan || "kg"),
         harga: String(data.harga ?? ""),
         moq: String(data.moq ?? ""),
         lead_hari: String(data.lead_hari ?? ""),
@@ -111,7 +111,14 @@ export default function ProdukForm() {
             <Field label="Nama produk" placeholder="Gula Pasir Premium" value={form.nama} onChange={set("nama")} error={errors.nama} />
             <div className="grid grid-cols-2 gap-2.5">
               <Field label="Grade" placeholder="Grade A" value={form.grade} onChange={set("grade")} />
-              <Field label="Satuan" placeholder="kg" value={form.satuan} onChange={set("satuan")} error={errors.satuan} />
+              <label className="block">
+                <span className="text-[11px] font-bold text-ink">Satuan</span>
+                <select value={form.satuan} onChange={set("satuan")} className="mt-1.5 w-full rounded-[14px] border border-[#E6ECF2] bg-white px-3 py-3 text-[13px] text-ink">
+                  <option value="kg">kg</option>
+                  <option value="kL">kL (kiloliter)</option>
+                </select>
+                {errors.satuan ? <span className="text-[10.5px] font-semibold text-red-600">{errors.satuan}</span> : null}
+              </label>
             </div>
             <Field
               label="Harga akun (Rp / satuan)"
