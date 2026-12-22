@@ -78,6 +78,9 @@ Fokus MVP: alur RFQ-first (broadcast RFQ ke supplier terverifikasi → bandingka
    - `supabase/migrations/0001_init.sql`
    - `supabase/supplier_produk.sql`
    - `supabase/revisi_validasi_supplier.sql` (aturan data & NIB unik)
+   - `supabase/migrations/0002_rfqs_termin.sql` (wajib untuk RFQ)
+   - `supabase/migrations/0003_quotes_validasi.sql` (aturan data penawaran)
+   - `supabase/migrations/0004_rfqs_satuan.sql` (wajib, satuan kg/kL)
 5. Jalankan aplikasi:
    ```bash
    npm run dev
