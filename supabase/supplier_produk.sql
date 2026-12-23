@@ -1,4 +1,4 @@
--- StokBid — #1 Katalog supplier + #2 Harga akun buyer
+-- Pasok Prima — #1 Katalog supplier + #2 Harga akun buyer
 -- Jalankan di Supabase → SQL Editor → New query → Run
 
 create table if not exists public.supplier_produk (

@@ -1,10 +1,10 @@
-# StokBid
+# Pasok Prima
 
-StokBid adalah platform B2B berbasis web untuk membantu perusahaan membuat RFQ, membandingkan penawaran supplier, dan mengonfirmasi Purchase Order (PO) stok secara transparan.
+Pasok Prima adalah platform B2B berbasis web untuk membantu perusahaan membuat RFQ, membandingkan penawaran supplier, dan mengonfirmasi Purchase Order (PO) stok secara transparan.
 
 ## 1. Nama Produk dan Anggota Tim
 
-**Nama Produk:** StokBid
+**Nama Produk:** Pasok Prima
 
 **Kelompok 7 KPT – Teknik Informatika 5A**
 
@@ -45,7 +45,7 @@ Fokus: Perbandingan penawaran, PO, dan integrasi Supabase
 
 ## 2. Bentuk MVP dan Alasan Pemilihan
 
-MVP StokBid dikembangkan sebagai aplikasi web menggunakan **React + Vite** dengan backend **Supabase** (PostgreSQL + REST API).
+MVP Pasok Prima dikembangkan sebagai aplikasi web menggunakan **React + Vite** dengan backend **Supabase** (PostgreSQL + REST API).
 
 Bentuk web dipilih karena dapat diakses lewat browser tanpa instalasi tambahan, cepat diuji bersama tim, dan mudah dihubungkan ke database Supabase untuk data RFQ, penawaran, dan PO.
 
@@ -94,7 +94,7 @@ Skenario uji manual panel supplier ada di `docs/uji-panel-supplier.md`.
 
 ## 4. Definition of Done (DoD) Tim
 
-MVP StokBid dinyatakan selesai apabila:
+MVP Pasok Prima dinyatakan selesai apabila:
 - Buyer dapat melihat katalog produk dari supplier terverifikasi.
 - Buyer dapat membuat RFQ dan mengirimnya (broadcast) ke supplier.
 - Buyer dapat membandingkan penawaran (harga/kg, total, termin, lead time, ongkir) dan memilih pemenang.
@@ -148,4 +148,4 @@ https://trello.com/b/wLMobmqT/%F0%9F%9A%80-proyek-kelompok-technopreneurship
 ![Konfirmasi PO](docs/screenshots/05-po.png)
 
 ---
-**StokBid – RFQ & pemesanan stok B2B yang transparan.**
+**Pasok Prima – RFQ & pemesanan stok B2B yang transparan.**

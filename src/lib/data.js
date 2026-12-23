@@ -1,4 +1,4 @@
-// Data selaras Figcraft "StokBid-HiFi-Mobile.figcraft" (5 frame).
+// Data selaras Figcraft "Pasok Prima-HiFi-Mobile.figcraft" (5 frame).
 
 export const account = {
   greeting: "Halo, Rafi",

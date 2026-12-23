@@ -5,7 +5,7 @@ export const rupiah = (n) => "Rp" + Number(n || 0).toLocaleString("id-ID");
 export const angka = (n) => Number(n || 0).toLocaleString("id-ID");
 export const terminLabel = (d) => (Number(d) === 0 ? "Tunai" : `${Number(d) || 0} hari`);
 
-const SKEY = "stokbid.supplier_id";
+const SKEY = "Pasok Prima.supplier_id";
 export const getSupplierId = () => {
   try {
     return localStorage.getItem(SKEY) || "";

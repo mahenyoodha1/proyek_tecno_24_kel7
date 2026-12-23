@@ -1,4 +1,4 @@
--- StokBid: revisi validasi panel supplier
+-- Pasok Prima: revisi validasi panel supplier
 -- Jalankan di Supabase SQL Editor SETELAH 0001_init.sql dan supplier_produk.sql.
 -- Aman dijalankan ulang. Jika gagal karena data lama melanggar aturan, perbaiki/hapus baris itu dulu.
 
