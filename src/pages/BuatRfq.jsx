@@ -125,12 +125,14 @@ export default function BuatRfq() {
 
   const moq = Number(barang?.moq) || 0;
   const minQty = Math.max(1, moq);
+
+  // Deklarasi nama barang dan satuan harus sebelum step
+  const namaBarang = barang?.nama || rfqDraft.product;
+  const satuan = normSatuan(barang?.satuan || "kg");
+
   const step = satuan === "kL" ? 1 : 100;
   const harga = Number(barang?.harga) || 0;
   const estTotal = Math.round(qty * harga);
-
-  const namaBarang = barang?.nama || rfqDraft.product;
-  const satuan = normSatuan(barang?.satuan || "kg");
 
   const supplierLine = barang
     ? `Harga akun ${rupiah(barang.harga)}/${satuan} · MOQ ${angka(barang.moq)} ${satuan} · lead ${barang.lead_hari} hari`
