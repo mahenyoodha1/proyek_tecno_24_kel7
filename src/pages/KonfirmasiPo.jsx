@@ -16,6 +16,7 @@ export default function KonfirmasiPo() {
   const [po, setPo] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -26,24 +27,20 @@ export default function KonfirmasiPo() {
         setLoading(false);
         return;
       }
-      if (!quoteId) {
-        if (alive) setError("Parameter `quote` tidak ada. Buka halaman konfirmasi dari daftar penawaran.");
-        setLoading(false);
-        return;
-      }
       if (alive) setLoading(true);
       setError("");
       try {
-        const { data, error: e } = await supabase
+        let query = supabase
           .from("purchase_orders")
           .select(
             "id, nomor_po, status, approval_level, created_at, " +
               "quotes(id, harga_per_kg, termin_hari, lead_hari, moq_kg, ongkir, total, status, " +
               "  suppliers(nama, nib, rekening, status_verifikasi)), " +
-              "rfqs(produk, qty_kg, kota_kirim)"
-          )
-          .eq("quote_id", quoteId)
-          .maybeSingle();
+              "rfqs(id, produk, qty_kg, satuan, kota_kirim)"
+          );
+        // Tanpa ?quote= (menu Order / Riwayat), tampilkan PO terbaru
+        query = quoteId ? query.eq("quote_id", quoteId) : query.order("created_at", { ascending: false }).limit(1);
+        const { data, error: e } = await query.maybeSingle();
         if (e) throw e;
         if (alive) setPo(data || null);
       } catch (e) {
@@ -59,6 +56,15 @@ export default function KonfirmasiPo() {
     };
   }, [quoteId]);
 
+  async function konfirmasi() {
+    setSaving(true);
+    setError("");
+    const { error: e } = await supabase.from("purchase_orders").update({ status: "dikirim" }).eq("id", po.id);
+    if (e) setError(e.message || "Gagal mengonfirmasi PO.");
+    else setPo((v) => ({ ...v, status: "dikirim" }));
+    setSaving(false);
+  }
+
   if (loading) {
     return (
       <AppShell active="order" onNavigate={(p) => nav(p)}>
@@ -68,17 +74,17 @@ export default function KonfirmasiPo() {
     );
   }
 
-  if (error || !po) {
+  if (!po) {
     return (
       <AppShell active="order" onNavigate={(p) => nav(p)}>
         <ScreenHeader title="Konfirmasi PO" back onBack={() => nav("/")} />
         <div className="px-6">
           <div className="mt-2 rounded-[18px] border border-dashed border-[#D5DDE7] bg-[#F9FBFD] px-5 py-8 text-center">
             <p className="text-[13px] font-bold text-ink">
-              {error && !po ? "PO belum tersedia" : "PO tidak ditemukan"}
+              PO belum tersedia
             </p>
             <p className="mt-1.5 text-[11px] font-medium text-muted">
-              {po ? "Coba buka dari halaman bandingkan penawaran." : error || "Periksa koneksi atau parameter URL."}
+              {error || "Pilih penawaran dulu di halaman bandingkan penawaran."}
             </p>
             <button
               onClick={() => nav("/")}
@@ -121,7 +127,7 @@ export default function KonfirmasiPo() {
 
   return (
     <AppShell active="order" onNavigate={(p) => nav(p)}>
-      <ScreenHeader title="Konfirmasi PO" back onBack={() => nav("/rfq/quotes")} />
+      <ScreenHeader title="Konfirmasi PO" back onBack={() => nav(`/rfq/${rfq.id}/quotes`)} />
 
       <div className="px-6">
         <div className="rounded-[16px] border border-[#E5E9F0] bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
@@ -156,13 +162,13 @@ export default function KonfirmasiPo() {
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-[13px] font-bold text-ink">
-                  {rfq.produk} · 1 kg
+                  {rfq.produk}
                 </p>
                 <p className="mt-1 text-[10.5px] font-medium text-body">
-                  {angka(qty)} kg × {rupiahFull(hargaPerKg)}
+                  {angka(qty)} {rfq.satuan} × {rupiahFull(hargaPerKg)}
                 </p>
                 <p className="mt-0.5 text-[9.5px] font-medium text-muted">
-                  MOQ {angka(quote.moq_kg)} kg · Lead {quote.lead_hari} hr
+                  MOQ {angka(quote.moq_kg)} {rfq.satuan} · Lead {quote.lead_hari} hr
                 </p>
               </div>
               <p className="shrink-0 text-[13px] font-extrabold text-ink">{rupiahFull(subtotal)}</p>
@@ -246,15 +252,18 @@ export default function KonfirmasiPo() {
           )}
         </div>
 
+        {error ? <p className="mt-3 text-[11px] font-semibold text-red-600">{error}</p> : null}
+
         <div className="mt-5">
           <button
-            onClick={() => nav("/")}
+            onClick={isDraft ? konfirmasi : () => nav("/")}
+            disabled={saving}
             className="w-full rounded-[18px] bg-brand px-5 py-[15px] text-[13.5px] font-extrabold text-white"
           >
-            {isDraft ? "Terima & Lanjut ke Pembayaran" : "Saya Sudah Terima PO"}
+            {saving ? "Menyimpan..." : isDraft ? "Konfirmasi PO" : "Kembali ke Beranda"}
           </button>
-          <p className="mt-2 text-center text-[10px] font-semibold text-[#DCFCE7]">
-            {isDraft ? "Invoice terbit setelah konfirmasi" : "Invoice & dokumen siap diunduh"}
+          <p className="mt-2 text-center text-[10px] font-semibold text-muted">
+            {isDraft ? "Pembayaran belum tersedia di versi demo" : "PO sudah dikonfirmasi"}
           </p>
         </div>
         <div className="h-[96px]" />

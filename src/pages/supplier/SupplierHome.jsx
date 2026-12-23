@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AppShell, ScreenHeader, Chip, BottomCta } from "../../components/Shell";
-import { getSupplierId, clearSupplierId, getSupplier, listProdukSupplier, deleteProduk, rupiah, angka, terminLabel } from "../../lib/api";
+import { getSupplierId, clearSupplierId, getSupplier, listProdukSupplier, listRfqMasuk, deleteProduk, rupiah, angka, terminLabel } from "../../lib/api";
+import { rfqLewatBatas } from "../../lib/validate";
 
 export default function SupplierHome() {
   const nav = useNavigate();
@@ -10,6 +11,7 @@ export default function SupplierHome() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(Boolean(sid));
   const [error, setError] = useState("");
+  const [rfqBaru, setRfqBaru] = useState(0);
 
   useEffect(() => {
     if (!sid) {
@@ -20,7 +22,12 @@ export default function SupplierHome() {
     (async () => {
       const { data: sp, error: e1 } = await getSupplier(sid);
       if (!alive) return;
-      if (e1) setError(e1.message);
+      if (e1) {
+        // Gangguan koneksi: jangan keluarkan akun
+        setError(e1.message);
+        setLoading(false);
+        return;
+      }
       if (!sp) {
         clearSupplierId();
         setSid("");
@@ -32,6 +39,11 @@ export default function SupplierHome() {
       if (!alive) return;
       if (e2) setError(e2.message);
       setItems(list || []);
+      const { data: rfqList } = await listRfqMasuk(sid);
+      if (!alive) return;
+      setRfqBaru(
+        (rfqList || []).filter((r) => !r.quote && r.rfqs.status !== "selesai" && !rfqLewatBatas(r.rfqs.deadline)).length
+      );
       setLoading(false);
     })();
     return () => {
@@ -55,6 +67,8 @@ export default function SupplierHome() {
     setSid("");
     setProfil(null);
     setItems([]);
+    setRfqBaru(0);
+    nav("/supplier/masuk");
   }
 
   const totalStok = items.reduce((a, p) => a + Number(p.stok || 0), 0);
@@ -86,12 +100,20 @@ export default function SupplierHome() {
             <p className="mx-auto mt-1.5 max-w-[260px] text-[11px] font-medium leading-relaxed text-muted">
               Daftarkan NIB & NPWP dulu. Setelah terverifikasi, Anda bisa mengisi katalog dan harga akun.
             </p>
-            <button
-              onClick={() => nav("/supplier/daftar")}
-              className="mt-4 rounded-full bg-brand px-5 py-[10px] text-[12px] font-bold text-white"
-            >
-              Daftar Supplier
-            </button>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <button
+                onClick={() => nav("/supplier/masuk")}
+                className="rounded-full bg-brand px-5 py-[10px] text-[12px] font-bold text-white"
+              >
+                Masuk dengan NIB
+              </button>
+              <button
+                onClick={() => nav("/supplier/daftar")}
+                className="rounded-full border border-[#E6ECF2] bg-white px-5 py-[10px] text-[12px] font-bold text-brand-dark"
+              >
+                Daftar Supplier
+              </button>
+            </div>
           </div>
         ) : null}
 
@@ -127,6 +149,23 @@ export default function SupplierHome() {
               <Stat value={angka(totalStok)} label="Total stok" />
               <Stat value={termMin ? `${termMin} hr` : "—"} label="Termin min" />
             </div>
+
+            <button
+              onClick={() => nav("/supplier/rfq")}
+              className="mt-3 flex w-full items-center justify-between gap-3 rounded-[16px] border border-[#E6ECF2] bg-white px-4 py-3 text-left shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+            >
+              <div className="min-w-0">
+                <p className="text-[13px] font-bold text-ink">Permintaan masuk</p>
+                <p className="mt-0.5 text-[10.5px] font-medium text-muted">
+                  {rfqBaru > 0 ? `${rfqBaru} permintaan menunggu penawaran Anda` : "Lihat RFQ dari buyer dan beri penawaran"}
+                </p>
+              </div>
+              {rfqBaru > 0 ? (
+                <span className="inline-flex h-[22px] min-w-[22px] shrink-0 items-center justify-center rounded-full bg-brand px-1.5 text-[10px] font-bold text-white">
+                  {rfqBaru}
+                </span>
+              ) : null}
+            </button>
 
             <div className="mt-5 flex items-center gap-2">
               <h2 className="text-[16px] font-extrabold text-ink">Katalog produk</h2>

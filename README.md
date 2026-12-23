@@ -78,6 +78,9 @@ Fokus MVP: alur RFQ-first (broadcast RFQ ke supplier terverifikasi → bandingka
    - `supabase/migrations/0001_init.sql`
    - `supabase/supplier_produk.sql`
    - `supabase/revisi_validasi_supplier.sql` (aturan data & NIB unik)
+   - `supabase/migrations/0002_rfqs_termin.sql` (wajib untuk RFQ)
+   - `supabase/migrations/0003_quotes_validasi.sql` (aturan data penawaran)
+   - `supabase/migrations/0004_rfqs_satuan.sql` (wajib, satuan kg/kL)
 5. Jalankan aplikasi:
    ```bash
    npm run dev
@@ -111,7 +114,8 @@ MVP Pasok Prima dinyatakan selesai apabila:
 | 2 | Penguji 2 | Buat RFQ / broadcast | RFQ berhasil dibuat dan masuk ke daftar penawaran | Tambah validasi input qty |
 | 3 | Penguji 3 | Bandingkan penawaran & pilih | Penawaran tampil, bisa pilih dan lanjut ke PO | Perjelas label termin/ongkir |
 | 4 | Penguji 4 | Konfirmasi PO | Halaman PO menampilkan data dari quote terpilih | - |
-| 5 | Penguji 5 | Panel supplier (daftar & produk) | Supplier bisa daftar dan tambah produk (setelah policy RLS demo) | Perlu mode login supplier |
+| 5 | Mahendra (pengembang) | Panel supplier (daftar & produk) | 15 dari 15 skenario uji manual lulus: validasi NIB/NPWP, angka negatif, NIB ganda, CRUD produk, dan tampil di katalog | Perlu mode login supplier (akses masih demo) |
+| 6 | Otomatis (npm test) | Validasi form supplier & produk | 12 tes lulus | - |
 
 *Catatan: hasil pengujian diisi berdasarkan uji coba langsung.*
 

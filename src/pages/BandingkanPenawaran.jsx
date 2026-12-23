@@ -54,7 +54,7 @@ export default function BandingkanPenawaran() {
 
         const { data: r, error: e1 } = await supabase
           .from("rfqs")
-          .select("id, produk, qty_kg, kota_kirim, deadline, termin_hari, created_at")
+          .select("id, produk, qty_kg, kota_kirim, deadline, termin_hari, created_at, status, satuan")
           .eq("id", id)
           .single();
         if (e1) throw e1;
@@ -91,6 +91,14 @@ export default function BandingkanPenawaran() {
     setSaving(true);
     setError("");
     try {
+      const { data: cur, error: e0 } = await supabase.from("rfqs").select("status").eq("id", rfq.id).single();
+      if (e0) throw e0;
+      if (cur.status === "selesai") {
+        const dipilih = rows.find((r) => r.status === "dipilih");
+        if (!dipilih) throw new Error("RFQ sudah selesai. Muat ulang halaman.");
+        nav(`/po/confirm?quote=${dipilih.id}`);
+        return;
+      }
       const { data: existing } = await supabase
         .from("purchase_orders")
         .select("id")
@@ -133,7 +141,7 @@ export default function BandingkanPenawaran() {
   const hemat = pickedRow && other ? Number(other.total) - Number(pickedRow.total) : 0;
 
   const title = rows.length ? `${rows.length} Penawaran` : "Penawaran";
-  const productLine = rfq ? `${rfq.produk} · ${Number(rfq.qty_kg)} kg` : "-";
+  const productLine = rfq ? `${rfq.produk} · ${Number(rfq.qty_kg)} ${rfq.satuan}` : "-";
   const subLine = rfq
     ? `Kirim ke ${rfq.kota_kirim}${rfq.deadline ? ` · batas ${new Date(rfq.deadline).toLocaleDateString("id-ID", { day: "numeric", month: "short" })}` : ""}`
     : "";
@@ -143,7 +151,7 @@ export default function BandingkanPenawaran() {
       <ScreenHeader
         title={title}
         back
-        onBack={() => nav("/rfq/new")}
+        onBack={() => nav("/")}
         right={
           <span className="rounded-full bg-[#EFF6FF] px-3 py-[6px] text-[10px] font-bold text-[#1D4ED8]">Termurah</span>
         }
@@ -188,7 +196,7 @@ export default function BandingkanPenawaran() {
               return (
                 <button
                   key={q.id}
-                  onClick={() => setPicked(q.id)}
+                  onClick={() => rfq.status !== "selesai" && setPicked(q.id)}
                   className={`relative w-full rounded-[20px] border px-4 py-4 text-left ${
                     on ? "border-brand bg-[#F7FDF9]" : "border-[#E7ECF2] bg-white"
                   }`}
@@ -230,7 +238,7 @@ export default function BandingkanPenawaran() {
 
                   <div className="mt-3 flex items-end justify-between gap-3">
                     <p className={`text-[11.5px] font-semibold ${on ? "text-brand-dark/80" : "text-muted"}`}>
-                      {rupiah(q.harga_per_kg)} / kg
+                      {rupiah(q.harga_per_kg)} / {rfq.satuan}
                     </p>
                     <p className={`text-[18px] font-extrabold tracking-tight ${on ? "text-brand-dark" : "text-ink"}`}>
                       {rupiah(q.total)}
@@ -261,7 +269,7 @@ export default function BandingkanPenawaran() {
             className="w-full rounded-[18px] bg-brand px-5 py-[14px] shadow-[0_10px_20px_rgba(22,163,74,0.20)] disabled:opacity-50"
           >
             <span className="block text-[14.5px] font-extrabold text-white">
-              {saving ? "Memproses…" : pickedRow ? `Pilih ${pickedRow.suppliers?.nama || "supplier"} & Lanjut` : "Pilih penawaran"}
+              {saving ? "Memproses…" : rfq?.status === "selesai" ? "Lihat PO" : pickedRow ? `Pilih ${pickedRow.suppliers?.nama || "supplier"} & Lanjut` : "Pilih penawaran"}
             </span>
             <span className="mt-1 block text-[10px] font-semibold text-[#DCFCE7]">
               {pickedRow
