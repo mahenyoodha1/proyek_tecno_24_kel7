@@ -1,3 +1,5 @@
+import { useLocation } from "react-router-dom";
+
 export function StatusBar() {
   return (
     <div className="relative flex items-center justify-between px-6 pt-4 pb-1">
@@ -32,7 +34,19 @@ const NAV = [
   { id: "akun", label: "Supplier", to: "/supplier" },
 ];
 
+// Tab yang menyala ditentukan dari alamat halaman, bukan dari prop `active`.
+// Katalog dan alur RFQ masuk tab RFQ, PO masuk tab Order, panel supplier masuk tab Supplier.
+function tabDariAlamat(pathname) {
+  if (pathname === "/") return "home";
+  if (pathname.startsWith("/katalog") || pathname.startsWith("/rfq")) return "rfq";
+  if (pathname.startsWith("/po")) return "order";
+  if (pathname.startsWith("/supplier")) return "akun";
+  return null;
+}
+
 export function AppShell({ children, active = "home", onNavigate }) {
+  const { pathname } = useLocation();
+  const tabAktif = tabDariAlamat(pathname) ?? active;
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-[390px] flex-col bg-white">
       <StatusBar />
@@ -40,11 +54,12 @@ export function AppShell({ children, active = "home", onNavigate }) {
       <nav className="fixed bottom-0 left-1/2 z-20 w-full max-w-[390px] -translate-x-1/2 border-t border-[#E6ECF2] bg-white pt-2">
         <div className="flex items-start justify-around px-2">
           {NAV.map((n) => {
-            const on = n.id === active;
+            const on = n.id === tabAktif;
             return (
               <button
                 key={n.id}
                 onClick={() => onNavigate && onNavigate(n.to)}
+                aria-current={on ? "page" : undefined}
                 className="flex w-[76px] flex-col items-center gap-[3px] py-1"
               >
                 <NavIcon id={n.id} active={on} />
