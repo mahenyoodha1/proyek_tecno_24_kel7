@@ -1,30 +1,36 @@
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 
 export function BottomSheet({ open, onClose, title, subtitle, children }) {
   useEffect(() => {
     if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKey = (e) => {
       if (e.key === "Escape") onClose?.();
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
   }, [open, onClose]);
 
   if (!open) return null;
 
-  return (
-    <div className="no-print fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
+  return createPortal(
+    <div className="no-print fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-4">
       <button
         type="button"
         aria-label="Tutup"
         onClick={onClose}
         className="animate-backdrop fixed inset-0 bg-ink/45 backdrop-blur-[2px]"
       />
-      <div className="animate-sheet relative z-10 flex max-h-[85vh] w-full max-w-[430px] flex-col overflow-hidden rounded-t-[26px] bg-white shadow-[0_-12px_40px_rgba(11,18,32,0.18)] sm:rounded-[26px]">
-        <div className="flex justify-center pt-2.5 pb-1 sm:hidden">
+      <div className="animate-sheet relative z-10 flex max-h-[85dvh] w-full max-w-[430px] flex-col overflow-hidden rounded-t-[26px] bg-white shadow-[0_-12px_40px_rgba(11,18,32,0.18)] sm:rounded-[26px]">
+        <div className="flex shrink-0 justify-center pt-2.5 pb-1 sm:hidden">
           <span className="h-1 w-10 rounded-full bg-slate-200" />
         </div>
-        <div className="flex items-start justify-between gap-3 border-b border-line px-5 pt-3 pb-3.5">
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-line px-5 pt-3 pb-3.5">
           <div className="min-w-0">
             <h3 className="text-[15.5px] font-extrabold tracking-tight text-ink">{title}</h3>
             {subtitle ? <p className="mt-0.5 text-[11px] font-medium text-muted">{subtitle}</p> : null}
@@ -40,9 +46,12 @@ export function BottomSheet({ open, onClose, title, subtitle, children }) {
             </svg>
           </button>
         </div>
-        <div className="overflow-y-auto px-5 py-4">{children}</div>
+        <div className="overflow-y-auto overscroll-contain px-5 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+          {children}
+        </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
@@ -59,17 +68,22 @@ export function ConfirmDialog({
 }) {
   useEffect(() => {
     if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKey = (e) => {
       if (e.key === "Escape") onClose?.();
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
   }, [open, onClose]);
 
   if (!open) return null;
 
-  return (
-    <div className="no-print fixed inset-0 z-50 flex items-center justify-center p-5">
+  return createPortal(
+    <div className="no-print fixed inset-0 z-[60] flex items-center justify-center p-5">
       <button
         type="button"
         aria-label="Tutup"
@@ -117,6 +131,7 @@ export function ConfirmDialog({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
