@@ -137,19 +137,44 @@ https://trello.com/b/wLMobmqT/%F0%9F%9A%80-proyek-kelompok-technopreneurship
 ## 8. Dokumentasi Alur Utama MVP
 
 ### 1. Beranda / Dashboard Buyer
+Ringkasan plafon tempo tersedia (terhitung otomatis dari PO aktif), tombol cepat ke Buat RFQ/Katalog/Riwayat PO, dan daftar RFQ dengan filter status (`Semua`, `Aktif`, `Selesai`).
+
 ![Beranda](docs/screenshots/01-beranda.png)
 
 ### 2. Katalog Produk
+Daftar stok bahan baku dari supplier terverifikasi lengkap dengan harga akun privat, pencarian langsung, filter ketersediaan stok, dan pengurutan (`Termurah`, `Termahal`, `Lead tercepat`, `Stok terbanyak`).
+
 ![Katalog](docs/screenshots/02-katalog.png)
 
-### 3. Buat RFQ
+### 3. Detail Produk
+Informasi stok gudang, status verifikasi supplier (NIB & NPWP), simulasi cepat subtotal berdasarkan jumlah pesanan, serta spesifikasi MOQ, lead time, dan termin.
+
+![Detail Produk](docs/screenshots/06-detail-produk.png)
+
+### 4. Buat RFQ
+Alur 3 langkah untuk menentukan jumlah kebutuhan (dengan tombol tambah cepat), kota kirim, batas kirim, dan termin pembayaran sebelum dibroadcast ke seluruh supplier terverifikasi secara tertutup (*sealed bid*).
+
 ![Buat RFQ](docs/screenshots/03-buat-rfq.png)
 
-### 4. Bandingkan Penawaran
+### 5. Bandingkan Penawaran (TCO)
+Perbandingan penawaran supplier berdasarkan Total Cost of Ownership (harga barang, ongkir, termin, dan lead time), badge **TERBAIK**, serta pemilihan pemenang untuk menerbitkan draft PO otomatis.
+
 ![Bandingkan Penawaran](docs/screenshots/04-penawaran.png)
 
-### 5. Konfirmasi PO
+### 6. Riwayat Order & PO
+Rekap seluruh Purchase Order beserta total nilai pesanan dan filter status (`Semua`, `Draft`, `Dikonfirmasi`).
+
+![Riwayat Order & PO](docs/screenshots/07-riwayat-order.png)
+
+### 7. Konfirmasi PO
+Rincian lengkap Purchase Order (subtotal barang, ongkir, biaya termin, total dibayar), salin nomor rekening supplier, progres alur dokumen, tombol cetak ringkasan PO, dan konfirmasi penerbitan PO.
+
 ![Konfirmasi PO](docs/screenshots/05-po.png)
+
+### 8. Panel & Masuk Supplier (Mode Demo)
+Akses cepat supplier menggunakan NIB (termasuk daftar pilih cepat akun terdaftar pada mode demo) untuk mengelola katalog harga akun dan membalas undangan RFQ.
+
+![Masuk Supplier](docs/screenshots/08-masuk-supplier.png)
 
 ---
 **Pasok Prima – RFQ & pemesanan stok B2B yang transparan.**
