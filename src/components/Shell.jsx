@@ -212,7 +212,7 @@ function Spinner() {
 
 export function BottomCta({ children, onClick, sub, hint, disabled, loading = false, secondary }) {
   return (
-    <div className="no-print fixed bottom-[66px] left-1/2 z-20 w-full max-w-[430px] -translate-x-1/2 border-t border-line/80 bg-white/95 px-5 pt-2.5 pb-3 backdrop-blur-md">
+    <div className="no-print fixed bottom-[72px] left-1/2 z-20 w-full max-w-[430px] -translate-x-1/2 border-t border-line/80 bg-white/95 px-5 pt-2.5 pb-3 backdrop-blur-md">
       <PrimaryButton onClick={onClick} sub={sub} hint={hint} disabled={disabled} loading={loading}>
         {children}
       </PrimaryButton>

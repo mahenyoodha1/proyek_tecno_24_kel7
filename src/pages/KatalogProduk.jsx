@@ -254,14 +254,7 @@ export default function KatalogProduk() {
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        <p className="truncate text-[14px] font-extrabold leading-snug text-ink">{p.nama}</p>
-                        {p.grade ? (
-                          <span className="shrink-0 rounded-md bg-chip px-1.5 py-0.5 text-[9.5px] font-bold text-body">
-                            {p.grade}
-                          </span>
-                        ) : null}
-                      </div>
+                      <p className="truncate text-[14px] font-extrabold leading-snug text-ink">{p.nama}</p>
                       <div className="mt-1 flex items-center gap-1.5 text-[11px] font-medium text-muted">
                         <span className="truncate">{p.suppliers?.nama || "Supplier"}</span>
                         <span>·</span>
@@ -276,6 +269,7 @@ export default function KatalogProduk() {
                   </div>
 
                   <div className="mt-3 flex flex-wrap gap-1.5">
+                    {p.grade ? <Chip tone="gray">{p.grade}</Chip> : null}
                     <Chip tone="green">{terminLabel(p.termin_hari)}</Chip>
                     <Chip tone="blue">Lead {p.lead_hari} hr</Chip>
                     <Chip tone="gray">
