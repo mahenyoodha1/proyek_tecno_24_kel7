@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AppShell, ScreenHeader, BottomCta, Chip, Skeleton } from "../../components/Shell";
+import { AppShell, ScreenHeader, PrimaryButton, Chip, Skeleton } from "../../components/Shell";
 import { Field } from "../../components/Field";
 import { listSuppliersDemo, loginSupplierByNib, setSupplierId } from "../../lib/api";
 import { useToast } from "../../lib/toast";
@@ -53,7 +53,7 @@ export default function MasukSupplier() {
   }
 
   return (
-    <AppShell active="akun" onNavigate={(p) => nav(p)} hasCta>
+    <AppShell active="akun" onNavigate={(p) => nav(p)} hasCta={false}>
       <ScreenHeader title="Masuk Supplier" subtitle="Akses cepat dengan NIB perusahaan" back onBack={() => nav("/supplier")} />
 
       <div className="px-5">
@@ -92,10 +92,21 @@ export default function MasukSupplier() {
           <p className="mt-3 rounded-[14px] bg-red-soft px-3.5 py-2.5 text-[11.5px] font-semibold text-red">{error}</p>
         ) : null}
 
+        <div className="mt-4">
+          <PrimaryButton
+            onClick={() => masuk()}
+            disabled={loading}
+            loading={loading}
+            sub="Ganti akun kapan saja dari Panel Supplier"
+          >
+            {loading ? "Memeriksa NIB…" : "Masuk Panel Supplier"}
+          </PrimaryButton>
+        </div>
+
         <button
           type="button"
           onClick={() => nav("/supplier/daftar")}
-          className="mt-4 w-full rounded-[15px] border border-line bg-white py-3 text-[12px] font-bold text-brand-dark transition-colors hover:bg-soft/60"
+          className="mt-3 w-full rounded-[15px] border border-line bg-white py-3 text-[12px] font-bold text-brand-dark transition-colors hover:bg-soft/60"
         >
           Belum punya akun? Daftar Supplier Baru
         </button>
@@ -153,10 +164,6 @@ export default function MasukSupplier() {
           </div>
         </div>
       </div>
-
-      <BottomCta onClick={() => masuk()} disabled={loading} loading={loading} sub="Ganti akun kapan saja dari Panel Supplier">
-        {loading ? "Memeriksa NIB…" : "Masuk Panel Supplier"}
-      </BottomCta>
     </AppShell>
   );
 }

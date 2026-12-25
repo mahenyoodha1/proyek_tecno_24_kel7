@@ -123,7 +123,7 @@ function NavIcon({ id, active }) {
 
 export function ScreenHeader({ title, subtitle, back, onBack, right }) {
   return (
-    <header className="sticky top-0 z-20 flex items-center gap-3 bg-white/92 px-5 pt-4 pb-3 backdrop-blur-md sm:rounded-t-[30px]">
+    <header className="flex items-center gap-3 bg-white px-5 pt-4 pb-3 sm:rounded-t-[30px]">
       {back ? (
         <button
           type="button"
