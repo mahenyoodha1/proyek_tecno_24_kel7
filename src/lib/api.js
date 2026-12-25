@@ -1,14 +1,16 @@
 import { supabase } from "./supabase";
 import { digits, numOrDefault, hitungTotal, rfqLewatBatas, normSatuan } from "./validate";
 
-export const rupiah = (n) => "Rp" + Number(n || 0).toLocaleString("id-ID");
+export const rupiah = (n) => "Rp" + Math.round(Number(n || 0)).toLocaleString("id-ID");
 export const angka = (n) => Number(n || 0).toLocaleString("id-ID");
 export const terminLabel = (d) => (Number(d) === 0 ? "Tunai" : `${Number(d) || 0} hari`);
 
 const SKEY = "Pasok Prima.supplier_id";
+const LEGACY_SKEY = "stokbid.supplier_id";
+
 export const getSupplierId = () => {
   try {
-    return localStorage.getItem(SKEY) || "";
+    return localStorage.getItem(SKEY) || localStorage.getItem(LEGACY_SKEY) || "";
   } catch {
     return "";
   }
@@ -23,12 +25,13 @@ export const setSupplierId = (id) => {
 export const clearSupplierId = () => {
   try {
     localStorage.removeItem(SKEY);
+    localStorage.removeItem(LEGACY_SKEY);
   } catch {
     /* ignore */
   }
 };
 
-/** Katalog publik: semua produk dari supplier terverifikasi. */
+/** Katalog akun buyer: semua produk dari supplier terverifikasi. */
 export async function listProduk() {
   if (!supabase) return { data: [], error: null };
   const { data, error } = await supabase
@@ -65,6 +68,32 @@ export async function getSupplier(id) {
   if (!supabase || !id) return { data: null, error: null };
   const { data, error } = await supabase.from("suppliers").select("*").eq("id", id).maybeSingle();
   return { data, error };
+}
+
+/** Daftar supplier terdaftar (untuk pilihan cepat di halaman Masuk mode demo). */
+export async function listSuppliersDemo() {
+  if (!supabase) return { data: [], error: null };
+  const { data, error } = await supabase
+    .from("suppliers")
+    .select("id, nama, nib, status_verifikasi")
+    .order("created_at", { ascending: false })
+    .limit(12);
+  return { data: data || [], error };
+}
+
+/** Daftar semua PO terbaru (untuk halaman Order & ringkasan Dashboard). */
+export async function listPurchaseOrders() {
+  if (!supabase) return { data: [], error: null };
+  const { data, error } = await supabase
+    .from("purchase_orders")
+    .select(
+      "id, nomor_po, status, approval_level, created_at, quote_id, " +
+        "quotes(id, harga_per_kg, termin_hari, lead_hari, moq_kg, ongkir, total, status, suppliers(nama, nib, rekening, status_verifikasi)), " +
+        "rfqs(id, produk, qty_kg, satuan, kota_kirim)"
+    )
+    .order("created_at", { ascending: false })
+    .limit(30);
+  return { data: data || [], error };
 }
 
 /** #1 — daftar supplier; auto terverifikasi (mode demo). NIB disimpan sebagai angka saja dan harus unik. */
@@ -107,7 +136,6 @@ export async function saveProduk(form, id) {
     catatan: form.catatan.trim() || null,
   };
   if (id) {
-    // filter supplier_id agar tidak bisa mengubah produk supplier lain
     const { data, error } = await supabase
       .from("supplier_produk")
       .update(row)
@@ -124,7 +152,7 @@ export async function saveProduk(form, id) {
 export async function deleteProduk(id, supplierId) {
   if (!supabase) return { error: { message: "Supabase belum dikonfigurasi (.env)." } };
   let q = supabase.from("supplier_produk").delete().eq("id", id);
-  if (supplierId) q = q.eq("supplier_id", supplierId); // filter pemilik bila ID supplier diberikan
+  if (supplierId) q = q.eq("supplier_id", supplierId);
   const { error } = await q;
   return { error };
 }
