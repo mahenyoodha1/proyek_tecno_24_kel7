@@ -89,7 +89,7 @@ Fokus MVP: alur RFQ-first (broadcast RFQ ke supplier terverifikasi → bandingka
 
 **Link Repository:** https://github.com/mahenyoodha1/proyek_tecno_24_kel7
 
-**Link MVP:** Belum dipublikasikan secara online. Aplikasi dijalankan secara lokal untuk pengujian.
+**Link MVP:** https://pasok-prima.rafimiftah.workers.dev
 
 **Menjalankan tes validasi supplier:** `npm test`
 
