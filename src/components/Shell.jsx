@@ -51,9 +51,9 @@ export function AppShell({ children, active = "home", onNavigate, hasCta = true 
 
         <nav
           aria-label="Navigasi utama"
-          className="no-print fixed bottom-0 left-1/2 z-30 w-full max-w-[430px] -translate-x-1/2 border-t border-line/90 bg-white/95 backdrop-blur-md sm:rounded-b-[30px]"
+          className="no-print fixed bottom-0 left-1/2 z-30 w-full max-w-[430px] -translate-x-1/2 border-t border-line/90 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md sm:rounded-b-[30px]"
         >
-          <div className="flex items-center justify-around px-2 pt-2 pb-[max(0.6rem,env(safe-area-inset-bottom))]">
+          <div className="flex h-[68px] items-center justify-around px-2">
             {NAV.map((n) => {
               const on = n.id === tabAktif;
               return (
@@ -212,7 +212,7 @@ function Spinner() {
 
 export function BottomCta({ children, onClick, sub, hint, disabled, loading = false, secondary }) {
   return (
-    <div className="no-print fixed bottom-[72px] left-1/2 z-20 w-full max-w-[430px] -translate-x-1/2 border-t border-line/80 bg-white/95 px-5 pt-2.5 pb-3 backdrop-blur-md">
+    <div className="no-print fixed bottom-[calc(69px+env(safe-area-inset-bottom))] left-1/2 z-20 w-full max-w-[430px] -translate-x-1/2 border-t border-line/80 bg-white/95 px-5 pt-2.5 pb-3 backdrop-blur-md">
       <PrimaryButton onClick={onClick} sub={sub} hint={hint} disabled={disabled} loading={loading}>
         {children}
       </PrimaryButton>

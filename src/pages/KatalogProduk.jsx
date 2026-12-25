@@ -254,17 +254,20 @@ export default function KatalogProduk() {
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[14px] font-extrabold leading-snug text-ink">{p.nama}</p>
-                      <div className="mt-1 flex items-center gap-1.5 text-[11px] font-medium text-muted">
-                        <span className="truncate">{p.suppliers?.nama || "Supplier"}</span>
-                        <span>·</span>
-                        <VerifiedBadge compact />
+                      <div className="flex items-baseline justify-between gap-2">
+                        <p className="min-w-0 truncate text-[14px] font-extrabold leading-snug text-ink">{p.nama}</p>
+                        <p className="tnum shrink-0 text-[14.5px] font-extrabold tracking-tight text-ink">
+                          {rupiah(p.harga)}
+                        </p>
                       </div>
-                    </div>
-
-                    <div className="shrink-0 text-right">
-                      <p className="tnum text-[15px] font-extrabold tracking-tight text-ink">{rupiah(p.harga)}</p>
-                      <p className="mt-0.5 text-[10px] font-semibold text-muted">/ {p.satuan || "kg"}</p>
+                      <div className="mt-1 flex items-center justify-between gap-2">
+                        <div className="flex min-w-0 items-center gap-1.5 text-[11px] font-medium text-muted">
+                          <span className="truncate">{p.suppliers?.nama || "Supplier"}</span>
+                          <span className="shrink-0">·</span>
+                          <VerifiedBadge compact label="Verified" />
+                        </div>
+                        <span className="shrink-0 text-[10px] font-semibold text-muted">/ {p.satuan || "kg"}</span>
+                      </div>
                     </div>
                   </div>
 

@@ -122,7 +122,7 @@ export default function DashboardBuyer() {
   const quickActions = [
     {
       label: "Buat RFQ",
-      sub: "Broadcast cepat",
+      sub: "Kirim cepat",
       icon: "doc",
       tint: "bg-soft text-brand-dark",
       onClick: () => setShowRfqWarning(true),
@@ -321,17 +321,17 @@ export default function DashboardBuyer() {
 
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[13.5px] font-bold leading-snug text-ink">{r.product}</p>
-                  <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-medium text-muted">
+                  <p className="mt-1 truncate text-[11px] font-medium text-muted">
                     <span className="tnum font-semibold text-body">{r.qtyText || r.detail}</span>
                     {r.qtyText ? (
                       <>
-                        <span>·</span>
+                        <span className="mx-1.5 text-slate-300">·</span>
                         <span className={r.quoteCount > 0 ? "font-bold text-brand-dark" : "text-muted"}>
-                          {r.quoteCount > 0 ? `${r.quoteCount} penawaran` : "Menunggu penawaran"}
+                          {r.quoteCount > 0 ? `${r.quoteCount} penawaran` : "Menunggu"}
                         </span>
                       </>
                     ) : null}
-                  </div>
+                  </p>
                 </div>
 
                 <div className="flex shrink-0 flex-col items-end gap-1.5">
